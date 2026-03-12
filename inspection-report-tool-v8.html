@@ -1,0 +1,3028 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>דוח בקרת איכות / פיקוח</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --ink:#1a1a2e;--ink2:#2d2d4e;--accent:#6b3fa0;--accent-l:#f3eeff;
+  --surface:#f5f4f2;--surface2:#eae8e4;--white:#ffffff;--border:#d0ccc6;
+  --ok:#2d7a5f;--issue:#d68910;--critical:#c0392b;--info:#2471a3;
+  --shadow:0 2px 10px rgba(26,26,46,.10);--shadow-lg:0 8px 30px rgba(26,26,46,.16);--r:5px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;direction:rtl;}
+
+/* ── HEADER ── */
+header{background:var(--ink);border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:200;box-shadow:var(--shadow-lg);}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-ico{width:36px;height:36px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.brand-txt{font-size:16px;font-weight:900;color:white;letter-spacing:-.5px;}
+.brand-sub{font-size:10px;color:#8888aa;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 56px);}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--ink2);padding:10px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;border-left:1px solid #333;}
+.sb-section{padding:12px 16px 4px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#555577;display:flex;align-items:center;justify-content:space-between;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:500;color:#9999bb;border-right:3px solid transparent;transition:all .15s;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.sb-item:hover{color:#fff;background:rgba(255,255,255,.05);}
+.sb-item.active{color:#d0aaff;border-right-color:var(--accent);background:rgba(107,63,160,.15);}
+.sb-ico{width:18px;text-align:center;font-size:14px;}
+.sb-badge{margin-right:auto;background:var(--accent);color:white;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;min-width:20px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+.plot-group{border-top:1px solid #333;margin-top:4px;}
+.plot-header{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.plot-header:hover{background:rgba(255,255,255,.04);}
+.plot-label{font-size:12px;font-weight:700;color:#ccc;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.plot-caret{color:#666;font-size:11px;transition:transform .2s;}
+.plot-group.open .plot-caret{transform:rotate(90deg);}
+.plot-children{display:none;padding-right:14px;}
+.plot-group.open .plot-children{display:block;}
+.chapter-item{display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;font-size:12.5px;color:#8888aa;border-right:3px solid transparent;transition:all .15s;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.chapter-item:hover{color:#ccc;background:rgba(255,255,255,.04);}
+.ch-badge{margin-right:auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;font-family:'IBM Plex Mono',monospace;background:#333;color:#aaa;}
+.sb-footer{padding:12px 12px 4px;border-top:1px solid #333;margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+
+/* ── MAIN ── */
+main{
+  padding:22px 26px;
+  overflow-y:auto;
+  /* iOS momentum scrolling */
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y: contain;
+}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--border);}
+.pg-title{font-size:22px;font-weight:900;line-height:1.1;}
+.pg-sub{font-size:11px;color:#999;margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+
+/* ── CARD ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);}
+.card-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.card-title::after{content:'';flex:1;height:1px;background:var(--surface2);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+label{font-size:10px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.5px;}
+input,textarea,select{font-family:'Heebo',sans-serif;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;outline:none;transition:border-color .15s,box-shadow .15s;direction:rtl;width:100%;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,63,160,.1);background:var(--white);}
+textarea{resize:vertical;min-height:70px;}
+
+/* ── STATS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;bottom:0;right:0;left:0;height:3px;}
+.stat.s-ok::after{background:var(--ok);}
+.stat.s-issue::after{background:var(--issue);}
+.stat.s-crit::after{background:var(--critical);}
+.stat.s-info::after{background:var(--info);}
+.stat-val{font-size:28px;font-weight:900;font-family:'IBM Plex Mono',monospace;}
+.stat-lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:3px;font-weight:700;}
+
+/* Clickable stat card */
+.stat-clickable {
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.stat-clickable:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stat-clickable:active { transform: scale(.97); }
+.stat-clickable.active-filter {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(107,63,160,.2), var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.stat-hint {
+  font-size: 9px;
+  color: #bbb;
+  margin-top: 5px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+.stat-clickable.active-filter .stat-hint { color: var(--accent); font-weight: 700; }
+
+/* Dashboard filter panel */
+.dash-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--accent-l);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--r) var(--r) 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.dash-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1.5px solid var(--accent);
+  border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.dash-filter-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background .12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dash-filter-item:last-child { border-bottom: none; }
+.dash-filter-item:hover { background: var(--surface); }
+.dfi-num  { font-size: 11px; color: #aaa; font-family: 'IBM Plex Mono', monospace; min-width: 20px; }
+.dfi-main { display: flex; flex-direction: column; gap: 1px; }
+.dfi-topic{ font-weight: 700; }
+.dfi-meta { font-size: 10px; color: #888; }
+.dfi-badge{ display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.dfi-badge.ok   { background: #eaf5ee; color: var(--ok); }
+.dfi-badge.issue{ background: #fef5e4; color: var(--issue); }
+.dfi-badge.critical { background: #fdecea; color: var(--critical); }
+.dfi-goto { font-size: 11px; color: #bbb; padding: 4px 8px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); white-space: nowrap; }
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 14px;border-radius:var(--r);
+  font-family:'Heebo',sans-serif;font-size:12.5px;font-weight:700;
+  cursor:pointer;border:none;
+  transition:all .12s;
+  text-decoration:none;white-space:nowrap;
+  /* MOBILE: prevent double-tap zoom delay */
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  /* Prevent text selection on tap */
+  user-select:none;-webkit-user-select:none;
+}
+.btn-accent{background:var(--accent);color:white;}.btn-accent:hover{background:#5a2f90;}
+.btn-sec{background:var(--surface2);color:var(--ink);border:1px solid var(--border);}.btn-sec:hover{background:var(--border);}
+.btn-danger{background:#fdecea;color:var(--critical);border:1px solid #f0aaaa;}.btn-danger:hover{background:var(--critical);color:white;}
+.btn-dark{background:var(--ink);color:white;}.btn-dark:hover{background:var(--ink2);}
+.btn-ok{background:#eaf5ee;color:var(--ok);border:1px solid #b8ddc8;}.btn-ok:hover{background:var(--ok);color:white;}
+.btn-sm{padding:4px 10px;font-size:11.5px;}
+.btn-lg{padding:10px 20px;font-size:14px;}
+.btn-block{width:100%;justify-content:center;}
+.flex{display:flex;}.gap-6{gap:6px;}.gap-8{gap:8px;}.gap-10{gap:10px;}.items-center{align-items:center;}.justify-between{justify-content:space-between;}
+.mt-8{margin-top:8px;}.mt-12{margin-top:12px;}.mt-16{margin-top:16px;}
+.text-sm{font-size:12px;}.text-muted{color:#888;}
+
+/* ── PLOT CARDS ── */
+.plot-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden;}
+.plot-card-header{display:flex;align-items:center;gap:10px;padding:13px 18px;background:var(--ink);color:white;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.plot-card-title{font-size:15px;font-weight:800;flex:1;}
+.plot-card-meta{font-size:11px;color:#8888aa;font-family:'IBM Plex Mono',monospace;}
+.plot-card-body{padding:0;}
+.plot-card.collapsed .plot-card-body{display:none;}
+.plot-caret-lg{color:#888;font-size:14px;transition:transform .2s;}
+.plot-card:not(.collapsed) .plot-caret-lg{transform:rotate(180deg);}
+
+/* ── CHAPTER BLOCK ── */
+.chapter-block{border-bottom:1px solid var(--surface2);}
+.chapter-block:last-child{border-bottom:none;}
+.chapter-block-header{display:flex;align-items:center;gap:8px;padding:10px 18px;cursor:pointer;user-select:none;transition:background .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.chapter-block-header:hover{background:var(--surface);}
+.chapter-name-display{font-size:13.5px;font-weight:700;flex:1;}
+.chapter-stats{display:flex;gap:5px;align-items:center;}
+.ch-stat{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+.cs-ok{background:#eaf5ee;color:var(--ok);}
+.cs-issue{background:#fef5e4;color:var(--issue);}
+.cs-crit{background:#fdecea;color:var(--critical);}
+.chapter-block-body{display:none;padding:0 18px 16px;}
+.chapter-block.open .chapter-block-body{display:block;}
+.ch-caret{color:#aaa;font-size:12px;transition:transform .2s;}
+.chapter-block.open .ch-caret{transform:rotate(180deg);}
+
+/* ── TABLE ── */
+.insp-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+.insp-table th{background:var(--ink);color:white;padding:9px 11px;font-size:11px;font-weight:700;text-align:right;}
+.insp-table td{padding:9px 11px;border-bottom:1px solid var(--surface2);vertical-align:top;}
+.insp-table tr:last-child td{border-bottom:none;}
+.insp-table tr:hover td{background:#faf9f7;}
+.td-num{font-family:'IBM Plex Mono',monospace;color:#aaa;font-size:11px;width:32px;text-align:center;}
+.td-topic{font-weight:600;min-width:120px;}
+.td-desc{color:#444;min-width:150px;}
+.td-status{width:110px;}
+.td-notes{min-width:130px;}
+.td-action{width:85px;}
+.chip-row{display:flex;flex-direction:column;gap:3px;}
+.chip{
+  padding:3px 8px;border-radius:3px;font-size:11px;font-weight:700;
+  cursor:pointer;border:1.5px solid transparent;
+  transition:all .12s;user-select:none;text-align:center;
+  /* MOBILE FIX: no 300ms tap delay */
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip-ok{background:#eaf5ee;color:var(--ok);border-color:#b8ddc8;}.chip-ok.on{background:var(--ok);color:white;}
+.chip-issue{background:#fef5e4;color:var(--issue);border-color:#f0d080;}.chip-issue.on{background:var(--issue);color:white;}
+.chip-crit{background:#fdecea;color:var(--critical);border-color:#f0aaaa;}.chip-crit.on{background:var(--critical);color:white;}
+.chip-na{background:var(--surface2);color:#888;border-color:var(--border);}.chip-na.on{background:#888;color:white;}
+.cell-in{font-family:'Heebo',sans-serif;font-size:12.5px;background:transparent;border:none;border-bottom:1px dashed #ccc;outline:none;width:100%;color:var(--ink);padding:1px 0;direction:rtl;resize:vertical;}
+.cell-in:focus{border-bottom-color:var(--accent);background:rgba(107,63,160,.03);}
+textarea.cell-in{min-height:40px;}
+.resp-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:800;background:#fff3cd;color:#856404;white-space:nowrap;margin-top:3px;}
+.add-row-btn{width:100%;padding:9px;background:var(--surface);border:1px dashed var(--border);color:#999;font-size:11.5px;font-family:'Heebo',sans-serif;cursor:pointer;font-weight:600;transition:all .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.add-row-btn:hover{background:var(--accent-l);color:var(--accent);border-color:var(--accent);}
+
+/* ── PHOTO UPLOAD ── */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:var(--r);
+  padding:20px;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--surface);
+  position:relative;
+  /* Ensure touch works on mobile */
+  -webkit-tap-highlight-color: rgba(107,63,160,.15);
+  touch-action: manipulation;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-l);}
+/* The hidden file input covers the zone — must NOT block pointer events on its own */
+.upload-zone input[type="file"]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+  width:100%;height:100%;
+  /* On iOS, this is needed to trigger the file picker on tap */
+  font-size:1px; /* prevents iOS zoom */
+}
+.ch-photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px;}
+.photo-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:var(--shadow);transition:transform .12s;}
+.photo-card:hover{transform:translateY(-2px);}
+.ph-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in;}
+.ph-info{padding:5px 7px;}
+.ph-caption{font-size:11px;color:var(--ink);font-weight:500;border:none;background:transparent;width:100%;padding:1px 0;outline:none;font-family:'Heebo',sans-serif;}
+.ph-caption:focus{border-bottom:1px solid var(--accent);}
+.ph-del{
+  position:absolute;top:4px;left:4px;
+  background:rgba(0,0,0,.65);color:white;
+  border:none;border-radius:50%;
+  width:24px;height:24px;font-size:12px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  /* Desktop: show on hover only */
+  opacity:0;transition:opacity .15s;
+  /* Mobile: always show — overridden below */
+  touch-action:manipulation;
+}
+.photo-card:hover .ph-del { opacity:1; }
+.ph-del:hover{background:var(--critical);}
+.ph-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;border:2px solid white;background:#ccc;}
+.ph-dot.ok{background:var(--ok);}.ph-dot.issue{background:var(--issue);}.ph-dot.critical{background:var(--critical);}
+/* On touch devices, always show delete buttons */
+@media (hover: none) {
+  .ph-del { opacity: 1 !important; }
+  .note-ph-del { display: flex !important; }
+}
+
+/* ── NOTE BUTTON ── */
+.note-btn{position:relative;background:var(--surface2);border:1.5px solid var(--border);border-radius:4px;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.note-btn:hover{background:var(--accent-l);border-color:var(--accent);}
+.note-btn.has-note{background:#e8f0ff;border-color:#b8d4f8;}
+.note-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--info);border:1.5px solid white;}
+
+/* ── NOTES PAGE ── */
+.notes-topic-list{display:flex;flex-direction:column;gap:10px;}
+.note-item{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.note-item-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);cursor:pointer;border-bottom:1px solid var(--border);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.note-item-title{font-size:13px;font-weight:700;flex:1;}
+.note-item-plot{font-size:10px;color:#888;font-family:'IBM Plex Mono',monospace;}
+.note-item-body{padding:12px 14px;}
+.note-textarea{font-family:'Heebo',sans-serif;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;outline:none;width:100%;resize:vertical;min-height:60px;direction:rtl;}
+.note-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,63,160,.1);background:var(--white);}
+.note-photos-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.note-photo-thumb{width:70px;height:56px;object-fit:cover;border-radius:3px;border:1px solid var(--border);cursor:zoom-in;}
+.note-photo-del{position:relative;}
+.note-photo-wrap{position:relative;display:inline-block;}
+.note-photo-wrap:hover .note-ph-del{display:flex;}
+.note-ph-del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);color:white;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:none;align-items:center;justify-content:center;}
+.note-upload-mini{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:70px;height:56px;
+  border:1.5px dashed var(--border);border-radius:3px;
+  cursor:pointer;position:relative;
+  background:var(--surface);transition:all .15s;font-size:18px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:rgba(107,63,160,.15);
+}
+.note-upload-mini:hover{border-color:var(--accent);background:var(--accent-l);}
+.note-upload-mini input[type="file"]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+  width:100%;height:100%;font-size:1px;
+}
+
+/* ── PLANS ── */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px;}
+.plan-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:transform .12s;}
+.plan-card:hover{transform:translateY(-2px);}
+.plan-prev{width:100%;height:130px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:34px;color:#ccc;overflow:hidden;}
+.plan-prev img{width:100%;height:100%;object-fit:cover;}
+.plan-info{padding:8px 10px;}
+.plan-name{font-size:12px;font-weight:600;}
+.plan-meta{font-size:10px;color:#888;font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+
+/* ── SIGNATURE ── */
+#sigCanvas{width:100%;height:100px;background:white;border-radius:2px;display:block;cursor:crosshair;}
+
+/* ── MODAL ── */
+/* MOBILE FIX: pointer-events:none when closed so overlay never blocks touches */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(26,26,46,.55);
+  display:flex;           /* always flex — visibility controlled below */
+  align-items:center;justify-content:center;
+  z-index:500;
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  /* CLOSED state: invisible + non-interactive */
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+  transition:opacity .2s, visibility .2s;
+}
+.modal-bg.open{
+  opacity:1;
+  pointer-events:auto;
+  visibility:visible;
+}
+.modal{background:var(--white);border-radius:8px;padding:26px;max-width:480px;width:90%;box-shadow:var(--shadow-lg);}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:16px;}
+
+/* ── TOAST ── */
+.toast-wrap{
+  position:fixed;bottom:70px;left:20px;
+  z-index:600;
+  display:flex;flex-direction:column;gap:6px;
+  /* MOBILE FIX: the wrap itself should never block touches */
+  pointer-events:none;
+}
+.toast{
+  background:var(--ink);color:white;
+  padding:10px 14px;border-radius:var(--r);
+  font-size:12.5px;font-weight:600;
+  box-shadow:var(--shadow-lg);
+  border-right:3px solid var(--accent);
+  animation:toastIn .25s ease;
+  display:flex;align-items:center;gap:6px;
+  /* Toast itself CAN receive events (e.g. tap to dismiss) */
+  pointer-events:auto;
+}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* ── MISC ── */
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:700;}
+.pill-ok{background:#eaf5ee;color:var(--ok);}
+.pill-issue{background:#fef5e4;color:var(--issue);}
+.pill-crit{background:#fdecea;color:var(--critical);}
+.pill-na{background:var(--surface2);color:#888;}
+.tag{display:inline-flex;align-items:center;gap:3px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700;color:#666;font-family:'IBM Plex Mono',monospace;}
+
+/* ════════════════════════════════════════
+   PRINT STYLES  — compact, like the PDF
+   ════════════════════════════════════════ */
+@media print {
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  header,.sidebar,.btn,.modal-bg,.toast-wrap,.no-print{display:none!important;}
+  .layout{display:block;}
+  .page{display:block!important;}
+  .chapter-block-body{display:block!important;}
+  .plot-card-body{display:block!important;}
+  .chapter-block.open .chapter-block-body,.chapter-block-body{display:block!important;}
+  body{background:white;font-size:11px;}
+  main{padding:0;}
+
+  /* ── PRINT HEADER ── */
+  #print-header{display:flex!important;}
+
+  /* ── COVER / FIRST SECTION ── */
+  .print-page-break{page-break-before:always;}
+
+  /* ── TABLE compact ── */
+  .insp-table{font-size:10px;border:1px solid #ccc;}
+  .insp-table th{padding:5px 7px;font-size:9.5px;background:#1a1a2e!important;color:white!important;}
+  .insp-table td{padding:5px 7px;border-bottom:1px solid #eee;}
+  .chip-row{flex-direction:row;gap:2px;flex-wrap:wrap;}
+  .chip{font-size:9px;padding:1px 5px;}
+  .chip.on{font-weight:900;}
+  .cell-in{font-size:10px;border:none;padding:0;}
+  textarea.cell-in{min-height:unset;}
+  .add-row-btn,.ph-del,.chapter-block-header .btn{display:none!important;}
+  .chapter-block-header{padding:6px 10px;cursor:default;}
+  .chapter-name-display{font-size:12px;}
+  .chapter-block{border:1px solid #ddd;margin-bottom:8px;border-radius:3px;}
+  .chapter-block-body{padding:0 8px 8px!important;}
+  .plot-card-header{padding:8px 12px;}
+  .plot-card-title{font-size:13px;}
+  .card{box-shadow:none;border:1px solid #ddd;padding:10px 12px;margin-bottom:8px;}
+
+  /* ── PHOTOS compact in print ── */
+  .ch-photos-grid{grid-template-columns:repeat(4,1fr);gap:4px;}
+  .ph-thumb{aspect-ratio:4/3;}
+  .ph-info{padding:2px 4px;}
+  .ph-caption{font-size:9px;}
+  .upload-zone{display:none!important;}
+
+  /* ── NOTES compact ── */
+  .note-item{border:1px solid #ddd;box-shadow:none;}
+  .note-upload-mini,.note-ph-del{display:none!important;}
+
+  /* ── SUMMARY TABLE ── */
+  .insp-table .pill{font-size:9px;padding:1px 5px;}
+}
+
+/* ── AUTOSAVE INDICATOR ── */
+.autosave-ind {
+  font-size: 14px;
+  opacity: .4;
+  transition: opacity .3s;
+  cursor: default;
+}
+.autosave-ind.saving { opacity: 1; animation: pulse .6s ease infinite alternate; }
+.autosave-ind.saved  { opacity: .9; color: #4caf50; }
+@keyframes pulse { from{opacity:.6} to{opacity:1} }
+
+/* ── TABLE WRAP (mobile scroll) ── */
+.insp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ══════════════════════════════════════
+   MOBILE RESPONSIVE
+   ══════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Layout: sidebar becomes bottom tab bar */
+  .layout { grid-template-columns: 1fr; min-height: calc(100vh - 56px - 58px); }
+  .sidebar { display:none; } /* hidden — replaced by tab bar */
+  main {
+    padding: 14px 12px 0;
+    /* Leave space for the fixed 58px tab bar + safe area */
+    padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Header compact */
+  .brand-sub { display: none; }
+  .hdr { padding: 0 12px; }
+  .brand-txt { font-size: 14px; }
+
+  /* Tab bar at bottom */
+  .mobile-tabs {
+    display: flex !important;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 58px;
+    background: var(--ink2);
+    border-top: 2px solid var(--accent);
+    z-index: 400;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.3);
+    /* Safe area for iPhone X notch */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Cards full width */
+  .g2, .g3, .g4 { grid-template-columns: 1fr !important; }
+  .stat-grid { grid-template-columns: repeat(2,1fr); }
+
+  /* Inputs larger for touch */
+  input, textarea, select { font-size: 16px !important; padding: 12px 14px !important; min-height: 46px; }
+  textarea { min-height: 80px; }
+  label { font-size: 12px; }
+
+  /* Buttons larger */
+  .btn { padding: 11px 16px; font-size: 14px; }
+  .btn-sm { padding: 9px 14px; font-size: 13px; }
+  .btn-lg { padding: 14px 22px; font-size: 16px; }
+
+  /* Table horizontal scroll */
+  .insp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .insp-table { min-width: 600px; }
+  .findings-table { min-width: 580px; }
+
+  /* Chapter block full width */
+  .chapter-block-body { padding: 0 10px 14px !important; }
+
+  /* Photo grid smaller on mobile */
+  .ch-photos-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* Plot card header */
+  .plot-card-title { font-size: 13px; }
+
+  /* Page header */
+  .pg-hdr { flex-direction: column; gap: 10px; }
+  .pg-title { font-size: 18px; }
+
+  /* Cards padding */
+  .card { padding: 14px; }
+
+  /* Sig canvas */
+  #sigCanvas { width: 100% !important; height: 80px; }
+
+  /* Modal full screen on mobile */
+  .modal { max-width: 100%; width: 95%; margin: 10px; padding: 20px; }
+
+  /* Note inline smaller */
+  .note-ph { width: 56px; height: 44px; }
+  .note-photo-thumb { width: 56px; height: 44px; }
+  .note-upload-mini { width: 56px; height: 44px; }
+
+  /* FAB button */
+  .fab { display: flex !important; }
+}
+
+/* Mobile tab bar */
+.mobile-tabs { display: none; }
+.mob-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 6px 4px;
+  color: #7777aa;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  transition: color .15s, background .15s;
+  border: none;
+  background: transparent;
+  font-family: 'Heebo', sans-serif;
+  text-decoration: none;
+  /* MOBILE FIX: no tap delay, no highlight flash */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Minimum tap target 44x44px per Apple HIG */
+  min-height: 44px;
+  position: relative;
+}
+.mob-tab.active { color: #d0aaff; }
+.mob-tab-ico { font-size: 20px; line-height: 1; }
+.mob-tab-badge {
+  position: absolute;
+  top: 5px;
+  background: var(--accent);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* FAB (floating action button) for add plot on mobile */
+.fab {
+  display: none;
+  position: fixed;
+  bottom: 72px;
+  left: 16px;
+  width: 52px;
+  height: 52px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(107,63,160,.5);
+  align-items: center;
+  justify-content: center;
+  z-index: 290;
+  transition: transform .15s, box-shadow .15s;
+}
+.fab:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(107,63,160,.6); }
+
+/* Mobile-friendly chip layout in table */
+@media (max-width: 500px) {
+  .chip { font-size: 10px; padding: 4px 7px; }
+  .chip-row { flex-direction: row; flex-wrap: wrap; }
+}
+
+/* ── PRINT HEADER (hidden on screen) ── */
+#print-header{
+  display:none;
+  pointer-events:none; /* never blocks touches even if display is changed */
+  align-items:flex-start;
+  justify-content:space-between;
+  padding:14px 20px 10px;
+  border-bottom:3px solid var(--accent);
+  margin-bottom:14px;
+}
+#print-logo-area{display:flex;align-items:center;gap:10px;}
+#print-logo-img{max-height:52px;max-width:140px;object-fit:contain;}
+#print-logo-text{font-size:18px;font-weight:900;color:var(--ink);}
+#print-logo-sub{font-size:10px;color:#888;}
+#print-meta-area{text-align:left;font-size:11px;}
+#print-meta-area .pm-title{font-size:15px;font-weight:900;text-decoration:underline;margin-bottom:4px;}
+#print-meta-area .pm-row{color:#444;margin-bottom:2px;}
+</style>
+</head>
+<body>
+
+<!-- PRINT HEADER (only shows when printing) -->
+<div id="print-header">
+  <div id="print-logo-area">
+    <img id="print-logo-img" src="" alt="" style="display:none">
+    <div id="print-logo-fallback">
+      <div id="print-logo-text">דוח בקרת איכות</div>
+      <div id="print-logo-sub">ניהול פיקוח בנייה · בדק בית · ייעוץ הנדסי</div>
+    </div>
+  </div>
+  <div id="print-meta-area">
+    <div class="pm-title">דוח בקרת איכות / פיקוח - שלד</div>
+    <div class="pm-row">לכבוד: <span id="pm-lekavod"></span></div>
+    <div class="pm-row">כתובת: <span id="pm-address"></span></div>
+    <div class="pm-row">תאריך: <span id="pm-date"></span></div>
+    <div class="pm-row">שם הבודק: <span id="pm-bodek"></span></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr">
+    <div class="brand">
+      <div class="brand-ico">🏗</div>
+      <div><div class="brand-txt">דוח בקרת איכות / פיקוח</div><div class="brand-sub">ניהול פיקוח בנייה · בדק בית · ייעוץ הנדסי</div></div>
+    </div>
+    <div class="hdr-right">
+      <span class="tag" id="reportBadge">דוח —</span>
+      <span class="autosave-ind" id="autosaveInd" title="שמירה אוטומטית">💾</span>
+      <button class="btn btn-sec btn-sm" onclick="openProfileModal()" title="פרטי פרויקט קבועים">💼</button>
+      <button class="btn btn-accent btn-sm" onclick="openExport()">🖨️ ייצא / הדפס</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-section">כללי</div>
+    <div class="sb-item active" id="nav-dashboard" onclick="showPage('dashboard',this)"><span class="sb-ico">📊</span> סקירה כללית</div>
+    <div class="sb-item" id="nav-details" onclick="showPage('details',this)"><span class="sb-ico">📋</span> פרטים כלליים</div>
+    <div class="sb-item" id="nav-plans" onclick="showPage('plans',this)"><span class="sb-ico">📐</span> תוכניות <span class="sb-badge" id="badge-plans">0</span></div>
+    <div class="sb-item" id="nav-notes" onclick="showPage('notes',this)"><span class="sb-ico">📝</span> הערות <span class="sb-badge" id="badge-notes">0</span></div>
+    <div class="sb-item" id="nav-sign" onclick="showPage('sign',this)"><span class="sb-ico">✍️</span> חתימות</div>
+    <div class="sb-section">
+      <span>מגרשים</span>
+      <button class="btn btn-sm" style="background:rgba(107,63,160,.3);color:#d0aaff;border:none;padding:2px 9px;font-size:10px;" onclick="addPlot()">+ מגרש</button>
+    </div>
+    <div id="plots-nav"></div>
+    <div class="sb-footer">
+      <button class="btn btn-sec btn-block btn-sm" onclick="openProfileModal()">💼 פרטי פרויקט</button>
+      <button class="btn btn-sec btn-block btn-sm" onclick="manualSave()">💾 שמור טיוטה</button>
+      <div id="sb-save-status" style="font-size:9.5px;color:#666;text-align:center;padding:4px 0">לא נשמר</div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="pg-hdr">
+        <div><div class="pg-title">סקירה כללית</div><div class="pg-sub">מצב הדוח הנוכחי</div></div>
+        <button class="btn btn-accent" onclick="addPlot()">+ מגרש חדש</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat s-ok  stat-clickable" onclick="toggleDashFilter('ok')"    id="stat-ok">   <div class="stat-val" id="st-ok">0</div>   <div class="stat-lbl">✅ תקין</div>      <div class="stat-hint">לחץ לסינון</div></div>
+        <div class="stat s-issue stat-clickable" onclick="toggleDashFilter('issue')" id="stat-issue"><div class="stat-val" id="st-issue">0</div><div class="stat-lbl">⚠️ לטיפול</div>   <div class="stat-hint">לחץ לסינון</div></div>
+        <div class="stat s-crit stat-clickable" onclick="toggleDashFilter('critical')" id="stat-crit"><div class="stat-val" id="st-crit">0</div><div class="stat-lbl">🚨 לטיפול דחוף</div><div class="stat-hint">לחץ לסינון</div></div>
+        <div class="stat s-info" id="stat-photos"><div class="stat-val" id="st-photos">0</div><div class="stat-lbl">📷 תמונות</div></div>
+      </div>
+
+      <!-- STATUS FILTER PANEL — shown on stat click -->
+      <div id="dash-filter-panel" style="display:none">
+        <div class="dash-filter-header">
+          <span id="dash-filter-title">סינון לפי סטטוס</span>
+          <button class="btn btn-sm btn-sec" onclick="clearDashFilter()">✕ נקה סינון</button>
+        </div>
+        <div id="dash-filter-list" class="dash-filter-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏗️ פרטי הפרויקט</div>
+        <div class="g3">
+          <div><div class="text-sm text-muted">לכבוד</div><div style="font-weight:700;margin-top:4px" id="d-lekavod">—</div></div>
+          <div><div class="text-sm text-muted">יזם</div><div style="font-weight:700;margin-top:4px" id="d-yozem">—</div></div>
+          <div><div class="text-sm text-muted">קבלן</div><div style="font-weight:700;margin-top:4px" id="d-kablan">—</div></div>
+          <div><div class="text-sm text-muted">בודק</div><div style="font-weight:700;margin-top:4px" id="d-bodek">—</div></div>
+          <div><div class="text-sm text-muted">כתובת</div><div style="font-weight:700;margin-top:4px" id="d-address">—</div></div>
+          <div><div class="text-sm text-muted">תאריך</div><div style="font-weight:700;margin-top:4px" id="d-date">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 סיכום מגרשים</div>
+        <div class="insp-table-wrap">
+          <table class="insp-table">
+            <thead><tr><th>מגרש</th><th>פרק</th><th>סה"כ</th><th>תקין</th><th>לטיפול</th><th>דחוף</th><th>תמונות</th></tr></thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="page" id="page-details">
+      <div class="pg-hdr"><div><div class="pg-title">פרטים כלליים</div></div></div>
+      <div class="card">
+        <div class="card-title">📄 פרטי הדוח</div>
+        <div class="g2">
+          <div class="field"><label>לכבוד (שם חברה)</label><input type="text" id="lekavod" placeholder="בוני הנדסה בעמ" oninput="refreshDash()"></div>
+          <div class="field"><label>תאריך הדוח</label><input type="date" id="reportDate" oninput="refreshDash()"></div>
+          <div class="field"><label>כתובת האתר</label><input type="text" id="siteAddress" placeholder="הנשיאים 74 חדרה" oninput="refreshDash()"></div>
+          <div class="field"><label>תאריך היתר</label><input type="date" id="permitDate"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 אנשי קשר</div>
+        <div class="g2">
+          <div class="field"><label>שם היזם</label><input type="text" id="yozem" oninput="refreshDash()"></div>
+          <div class="field"><label>קבלן מבצע</label><input type="text" id="kablan" oninput="refreshDash()"></div>
+          <div class="field"><label>שם הבודק / מפקח</label><input type="text" id="bodek" oninput="refreshDash()"></div>
+          <div class="field"><label>מהנדס בניין</label><input type="text" id="engineer"></div>
+          <div class="field"><label>מנהל עבודה</label><input type="text" id="siteManager"></div>
+          <div class="field"><label>טלפון</label><input type="tel" id="sitePhone" placeholder="05X-XXXXXXX"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏗️ סטטוס בנייה</div>
+        <div class="g2">
+          <div class="field"><label>תיאור סטטוס</label><input type="text" id="buildStatus" placeholder="סיום חפירה - שלב בניה עוגני קרקע" oninput="refreshDash()"></div>
+          <div class="field"><label>מזג אוויר</label><select id="weather"><option>☀️ בהיר</option><option>⛅ מעורב</option><option>☁️ מעונן</option><option>🌧️ גשום</option></select></div>
+          <div class="field"><label>עובדים באתר</label><input type="number" id="workers" placeholder="0"></div>
+        </div>
+      </div>
+      <!-- LOGO UPLOAD -->
+      <div class="card">
+        <div class="card-title">🖼️ לוגו לדוח</div>
+        <div class="flex gap-10 items-center">
+          <div style="position:relative;border:2px dashed var(--border);border-radius:var(--r);padding:14px 20px;cursor:pointer;background:var(--surface);transition:all .2s;text-align:center;" id="logoZone">
+            <input type="file" accept="image/*" onchange="handleLogo(event)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;">
+            <div style="font-size:24px">🖼️</div>
+            <div class="text-sm text-muted mt-8">לחץ להעלאת לוגו</div>
+          </div>
+          <div id="logoPreviewWrap" style="display:none;text-align:center;">
+            <img id="logoPreview" style="max-height:60px;max-width:160px;object-fit:contain;border:1px solid var(--border);border-radius:var(--r);padding:4px;">
+            <div class="mt-8"><button class="btn btn-danger btn-sm" onclick="removeLogo()">🗑 הסר</button></div>
+          </div>
+          <div class="text-sm text-muted" style="max-width:220px">הלוגו יופיע בראש כל עמוד בהדפסה, בצד ימין, כמו בדוח המקורי.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLOTS PAGE -->
+    <div class="page" id="page-plots">
+      <div class="pg-hdr">
+        <div><div class="pg-title">מגרשים</div></div>
+        <button class="btn btn-accent" onclick="addPlot()">+ מגרש חדש</button>
+      </div>
+      <div id="plots-container"></div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="page" id="page-plans">
+      <div class="pg-hdr"><div><div class="pg-title">📐 תוכניות</div></div></div>
+      <div class="card" style="padding:12px">
+        <div class="upload-zone" id="planZone" style="padding:24px">
+          <input type="file" accept="image/*,.pdf" multiple onchange="handlePlans(event)">
+          <div style="font-size:26px;margin-bottom:6px">📐</div>
+          <div style="font-weight:700;font-size:13px">גרור תוכניות לכאן</div>
+          <div class="text-sm text-muted mt-8">PDF, JPG, PNG</div>
+        </div>
+        <div id="planGrid" class="plan-grid"></div>
+      </div>
+    </div>
+
+    <!-- NOTES PAGE — per topic -->
+    <div class="page" id="page-notes">
+      <div class="pg-hdr">
+        <div><div class="pg-title">📝 הערות לנושאים</div><div class="pg-sub">הערה + תמונות לכל נושא בדוח</div></div>
+        <button class="btn btn-sec btn-sm" onclick="refreshNotesList()">🔄 רענן רשימה</button>
+      </div>
+      <div class="card" style="padding:10px 14px;margin-bottom:14px">
+        <div class="flex gap-8 items-center flex-wrap">
+          <span class="text-sm text-muted">סנן לפי מגרש:</span>
+          <select id="notes-filter-plot" style="width:auto;padding:5px 10px;font-size:12px" onchange="refreshNotesList()">
+            <option value="all">כל המגרשים</option>
+          </select>
+          <span class="text-sm text-muted" style="margin-right:8px">סנן לפי סטטוס:</span>
+          <select id="notes-filter-status" style="width:auto;padding:5px 10px;font-size:12px" onchange="refreshNotesList()">
+            <option value="all">הכל</option>
+            <option value="critical">🚨 לטיפול דחוף</option>
+            <option value="issue">⚠️ לטיפול</option>
+            <option value="ok">✅ תקין</option>
+          </select>
+        </div>
+      </div>
+      <div id="notes-list" class="notes-topic-list">
+        <div class="text-muted text-sm" style="padding:24px;text-align:center">הוסף מגרשים ופרקים כדי לראות את הנושאים כאן</div>
+      </div>
+    </div>
+
+    <!-- SIGN -->
+    <div class="page" id="page-sign">
+      <div class="pg-hdr"><div><div class="pg-title">✍️ חתימות</div></div></div>
+      <div class="card">
+        <div class="card-title">✍️ חתימת המפקח</div>
+        <div class="g2">
+          <div>
+            <div class="field"><label>שם המפקח</label><input type="text" id="sigName"></div>
+            <div class="field mt-12"><label>תואר</label><input type="text" id="sigTitle" placeholder="מהנדס בניין B.Sc"></div>
+            <div class="field mt-12"><label>תאריך</label><input type="date" id="sigDate"></div>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px">חתימה</label>
+            <div style="border:1.5px solid var(--border);border-radius:var(--r);padding:8px;background:var(--surface)">
+              <canvas id="sigCanvas" width="420" height="100"></canvas>
+              <div class="flex gap-8 mt-8">
+                <button class="btn btn-sec btn-sm" onclick="clearSig()">נקה</button>
+                <button class="btn btn-accent btn-sm" onclick="saveSig()">שמור</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">✍️ חתימת מנהל עבודה</div>
+        <div class="g2">
+          <div class="field"><label>שם</label><input type="text" id="sigContractor"></div>
+          <div class="field"><label>הערות</label><textarea id="contractorNotes" rows="3"></textarea></div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;margin-top:10px">
+          <input type="checkbox" id="confirmCheck" style="width:auto"> מנהל העבודה אישר קבלת הדוח
+        </label>
+      </div>
+      <div class="flex gap-8 mt-16">
+        <button class="btn btn-accent btn-lg" onclick="doPrint()">🖨️ הפק דוח מקצועי</button>
+        <button class="btn btn-sec btn-lg" onclick="openExport()">⚙️ אפשרויות נוספות</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MOBILE BOTTOM TAB BAR -->
+<div class="mobile-tabs" id="mobileTabBar">
+  <button class="mob-tab active" id="mtab-dashboard" onclick="showPage('dashboard',this);setMobTab(this)">
+    <span class="mob-tab-ico">📊</span><span>סקירה</span>
+  </button>
+  <button class="mob-tab" id="mtab-details" onclick="showPage('details',this);setMobTab(this)">
+    <span class="mob-tab-ico">📋</span><span>פרטים</span>
+  </button>
+  <button class="mob-tab" id="mtab-plots" onclick="showPage('plots',this);setMobTab(this)">
+    <span class="mob-tab-ico">🏗️</span><span>מגרשים</span>
+  </button>
+  <button class="mob-tab" id="mtab-notes" onclick="showPage('notes',this);setMobTab(this);refreshNotesList()">
+    <span class="mob-tab-ico">📝</span><span>הערות</span>
+  </button>
+  <button class="mob-tab" id="mtab-sign" onclick="showPage('sign',this);setMobTab(this)">
+    <span class="mob-tab-ico">🖨️</span><span>הפק דוח</span>
+  </button>
+</div>
+
+<!-- FAB — add plot on mobile -->
+<button class="fab" id="fabAddPlot" onclick="addPlot()" title="הוסף מגרש">＋</button>
+
+<!-- PROJECT PROFILE MODAL -->
+<div class="modal-bg" id="profileModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title">💼 פרטי פרויקט קבועים</div>
+    <p style="font-size:12px;color:#888;margin-bottom:16px">פרטים אלו יישמרו ויתמלאו אוטומטית בכל דוח חדש שתפתח.</p>
+    <div class="g2" style="gap:10px">
+      <div class="field"><label>שם הפרויקט</label><input type="text" id="prof-project" placeholder="פרויקט XYZ"></div>
+      <div class="field"><label>מיקום / כתובת</label><input type="text" id="prof-address" placeholder="הנשיאים 74 חדרה"></div>
+      <div class="field"><label>שם היזם</label><input type="text" id="prof-yozem" placeholder="אפיקים יזמות"></div>
+      <div class="field"><label>קבלן מבצע</label><input type="text" id="prof-kablan" placeholder="בניינים יזמות"></div>
+      <div class="field"><label>שם המפקח / בודק</label><input type="text" id="prof-bodek" placeholder="עידו לוי"></div>
+      <div class="field"><label>מהנדס בניין</label><input type="text" id="prof-engineer" placeholder=""></div>
+      <div class="field"><label>לכבוד (נמען הדוח)</label><input type="text" id="prof-lekavod" placeholder=""></div>
+      <div class="field"><label>טלפון קבלן</label><input type="tel" id="prof-phone" placeholder="05X-XXXXXXX"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn btn-sec btn-sm" onclick="closeProfileModal()">ביטול</button>
+      <button class="btn btn-accent btn-sm" onclick="saveProfile()">💾 שמור פרטים</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal">
+    <div class="modal-title">📄 ייצוא הדוח</div>
+    <p style="font-size:12px;color:#888;margin-bottom:14px">ייצור דוח פיקוח מקצועי מלא בחלון נפרד, מוכן להדפסה או שמירה כ-PDF.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-accent btn-block" onclick="doPrint()">🖨️ הדפסה / שמירה כ-PDF</button>
+      <button class="btn btn-sec btn-block" onclick="copyReport()">📋 העתק טקסט</button>
+      <button class="btn btn-sec btn-block" onclick="closeModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div class="modal-bg" id="renameModal">
+  <div class="modal">
+    <div class="modal-title">✏️ שינוי שם פרק</div>
+    <div class="field"><label>שם חדש</label><input type="text" id="renameInput" placeholder="הכנס שם..."></div>
+    <div class="flex gap-8 mt-12" style="justify-content:flex-end">
+      <button class="btn btn-sec btn-sm" onclick="closeRenameModal()">ביטול</button>
+      <button class="btn btn-accent btn-sm" onclick="confirmRename()">אשר</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let plots = [];
+let plans = [];
+let logoSrc = null;
+let sigCtx = null, sigDrawing = false, sigSaved = false, lastX = 0, lastY = 0;
+let renameTarget = null;
+let autoSaveTimer = null;
+let lastSaveHash = '';
+let dashFilterStatus = null; // null = show all
+
+// ══════════════════════════════════════════════
+// TEMPLATE ROW PERSISTENCE
+// Saves chapter templates per chapter-name so future reports start with same rows
+// ══════════════════════════════════════════════
+function saveCustomTemplates() {
+  try {
+    const tpls = {};
+    plots.forEach(pl => pl.chapters.forEach(ch => {
+      if (!ch.rows.length) return;
+      tpls[ch.name] = ch.rows.map(r => ({
+        topic: r.topic, desc: r.desc, status: '',      // strip status for fresh report
+        notes: '', action: '', resp: r.resp || '',
+        noteText: '', notePhotos: []
+      }));
+    }));
+    localStorage.setItem('insp_custom_templates', JSON.stringify(tpls));
+  } catch(e) {}
+}
+
+function getCustomTemplate(chapterName) {
+  try {
+    const tpls = JSON.parse(localStorage.getItem('insp_custom_templates') || '{}');
+    return tpls[chapterName] || null;
+  } catch(e) { return null; }
+}
+
+// ══════════════════════════════════════════════
+// AUTO SAVE
+// ══════════════════════════════════════════════
+function getStateSnapshot() {
+  const fields = ['lekavod','reportDate','siteAddress','permitDate','yozem','kablan',
+    'bodek','engineer','siteManager','sitePhone','buildStatus','workers','sigName',
+    'sigTitle','sigDate','sigContractor','contractorNotes'];
+  const meta = {};
+  fields.forEach(id => { meta[id] = document.getElementById(id)?.value || ''; });
+  meta.weather = document.getElementById('weather')?.value || '';
+  meta.confirmCheck = document.getElementById('confirmCheck')?.checked || false;
+  return JSON.stringify({ meta, plots: plots.map(p => ({
+    id: p.id, name: p.name,
+    chapters: p.chapters.map(c => ({
+      id: c.id, name: c.name,
+      rows: c.rows.map(r => ({
+        topic: r.topic, desc: r.desc, status: r.status,
+        notes: r.notes, action: r.action, resp: r.resp,
+        noteText: r.noteText || '',
+        notePhotos: (r.notePhotos||[]).map(p => ({ id: p.id, src: p.src })),
+      })),
+      photos: (c.photos||[]).map(ph => ({ id: ph.id, src: ph.src, caption: ph.caption||'', status: ph.status||'' })),
+    })),
+  })) });
+}
+
+function autoSave() {
+  try {
+    const snap = getStateSnapshot();
+    if (snap === lastSaveHash) return;
+    lastSaveHash = snap;
+    localStorage.setItem('insp_v6_draft', snap);
+    localStorage.setItem('insp_v6_logo', logoSrc || '');
+    localStorage.setItem('insp_v6_ts', new Date().toISOString());
+    // Also persist chapter templates so future reports inherit same rows
+    saveCustomTemplates();
+    const ind = document.getElementById('autosaveInd');
+    const sb  = document.getElementById('sb-save-status');
+    if (ind) { ind.classList.add('saved'); ind.title = 'נשמר ' + new Date().toLocaleTimeString('he'); }
+    if (sb) sb.textContent = '✓ נשמר ' + new Date().toLocaleTimeString('he');
+  } catch(e) {}
+}
+
+function scheduleAutoSave() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  const ind = document.getElementById('autosaveInd');
+  if (ind) ind.classList.add('saving');
+  autoSaveTimer = setTimeout(() => {
+    autoSave();
+    const ind2 = document.getElementById('autosaveInd');
+    if (ind2) ind2.classList.remove('saving');
+  }, 1500);
+}
+
+function manualSave() {
+  autoSave();
+  showToast('💾 הטיוטה נשמרה');
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem('insp_v6_draft');
+    if (!raw) return false;
+    const ts = localStorage.getItem('insp_v6_ts');
+    const tsStr = ts ? new Date(ts).toLocaleString('he') : '';
+    if (!confirm(`נמצאה טיוטה שמורה מ-${tsStr}.\nלהמשיך ממנה?`)) return false;
+    const data = JSON.parse(raw);
+    // restore meta fields
+    if (data.meta) {
+      Object.entries(data.meta).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = val;
+        else el.value = val;
+      });
+    }
+    // restore logo
+    const savedLogo = localStorage.getItem('insp_v6_logo');
+    if (savedLogo) {
+      logoSrc = savedLogo;
+      const img = document.getElementById('print-logo-img');
+      const prev = document.getElementById('logoPreview');
+      const wrap = document.getElementById('logoPreviewWrap');
+      const zone = document.getElementById('logoZone');
+      const fallback = document.getElementById('print-logo-fallback');
+      if (img) { img.src = logoSrc; img.style.display = 'block'; }
+      if (prev) prev.src = logoSrc;
+      if (wrap) wrap.style.display = 'block';
+      if (zone) zone.style.display = 'none';
+      if (fallback) fallback.style.display = 'none';
+    }
+    // restore plots
+    if (data.plots && data.plots.length > 0) {
+      plots = [];
+      data.plots.forEach(pd => {
+        const plot = {
+          id: pd.id,
+          name: pd.name,
+          chapters: pd.chapters.map(cd => ({
+            id: cd.id,
+            name: cd.name,
+            photos: (cd.photos||[]),
+            rows: cd.rows.map(r => ({
+              topic: r.topic||'', desc: r.desc||'', status: r.status||'',
+              notes: r.notes||'', action: r.action||'', resp: r.resp||'',
+              noteText: r.noteText||'', notePhotos: r.notePhotos||[],
+            }))
+          }))
+        };
+        plots.push(plot);
+        renderPlotInMain(plot);
+        renderPlotInNav(plot);
+        // notes filter
+        const sel = document.getElementById('notes-filter-plot');
+        if (sel) {
+          const opt = document.createElement('option');
+          opt.value = plot.id; opt.textContent = plot.name;
+          sel.appendChild(opt);
+        }
+        // render chapters
+        plot.chapters.forEach(ch => {
+          const block = document.getElementById('chapter-block-' + ch.id);
+          if (!block) {
+            renderChapterBlock(plot.id, ch);
+            addChapterToNav(plot.id, ch);
+          }
+          updateChapterStats(ch.id);
+        });
+        updatePlotMeta(plot.id);
+      });
+    }
+    refreshDash(); updateSummaryTable();
+    lastSaveHash = getStateSnapshot();
+    showToast('✅ טיוטה נטענה בהצלחה');
+    return true;
+  } catch(e) {
+    console.error('loadDraft error', e);
+    return false;
+  }
+}
+
+// ══════════════════════════════════════════════
+// PROJECT PROFILE
+// ══════════════════════════════════════════════
+function openProfileModal() {
+  // load saved profile into fields
+  try {
+    const prof = JSON.parse(localStorage.getItem('insp_v6_profile') || '{}');
+    ['project','address','yozem','kablan','bodek','engineer','lekavod','phone'].forEach(k => {
+      const el = document.getElementById('prof-' + k);
+      if (el) el.value = prof[k] || '';
+    });
+  } catch(e) {}
+  document.getElementById('profileModal').classList.add('open');
+}
+
+function closeProfileModal() {
+  document.getElementById('profileModal').classList.remove('open');
+}
+
+function saveProfile() {
+  const prof = {};
+  ['project','address','yozem','kablan','bodek','engineer','lekavod','phone'].forEach(k => {
+    prof[k] = document.getElementById('prof-' + k)?.value || '';
+  });
+  localStorage.setItem('insp_v6_profile', JSON.stringify(prof));
+  closeProfileModal();
+  showToast('💼 פרטי הפרויקט נשמרו');
+}
+
+function applyProfile() {
+  try {
+    const prof = JSON.parse(localStorage.getItem('insp_v6_profile') || '{}');
+    if (prof.address) document.getElementById('siteAddress').value = prof.address;
+    if (prof.yozem)   document.getElementById('yozem').value = prof.yozem;
+    if (prof.kablan)  document.getElementById('kablan').value = prof.kablan;
+    if (prof.bodek)   document.getElementById('bodek').value = prof.bodek;
+    if (prof.engineer)document.getElementById('engineer').value = prof.engineer;
+    if (prof.lekavod) document.getElementById('lekavod').value = prof.lekavod;
+    if (prof.phone)   document.getElementById('sitePhone').value = prof.phone;
+    refreshDash();
+    showToast('💼 פרטי פרויקט מולאו אוטומטית');
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════════════
+// MOBILE TABS
+// ══════════════════════════════════════════════
+function setMobTab(el) {
+  document.querySelectorAll('.mob-tab').forEach(t => t.classList.remove('active'));
+  if (el && el.classList) el.classList.add('active');
+  // show FAB only on plots page
+  const fab = document.getElementById('fabAddPlot');
+  if (fab) fab.style.display = el?.id === 'mtab-plots' ? 'flex' : 'none';
+}
+
+// Intercept showPage to also set mob tab
+// Intercept showPage to sync mob tab + scroll
+function showPage(pid, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item,.chapter-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + pid);
+  if (page) page.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (pid === 'dashboard') { refreshDash(); updateSummaryTable(); }
+  if (pid === 'notes') { refreshNotesList(); }
+  // sync mob tab
+  const mobTab = document.getElementById('mtab-' + pid);
+  if (mobTab) setMobTab(mobTab);
+  // scroll to top on mobile
+  if (window.innerWidth <= 768) window.scrollTo(0, 0);
+}
+const DEFAULT_CHAPTERS = {
+  harisah: { name:'הריסה', rows:[
+    {topic:'תיאום מקדים מול קבלן ההריסות',desc:'תיאום שעות פעילות, מנהל עבודה מורשה, גלגלים לבאגר',status:'ok',notes:'בוצע סיור עם קבלן ההריסות',action:'',resp:'מנהל פרויקט',noteText:'',notePhotos:[]},
+    {topic:'גידור האתר',desc:'גידור מסביב תקין עם אישור ממונה בטיחות',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'היתרים ואישורים',desc:'אישור פיקוח הבנייה + היתר בנייה + ארגון אתר',status:'ok',notes:'נמצאים בשטח',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'באגר',desc:'יורד לכביש עם צמיגים + סדרנים',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'ניתוק תשתיות',desc:'חשמל / בזק / מים / ביוב',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'חשמל זמני + מים זמני',desc:'חיבורים זמניים, שעון מים, גנרטור',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'עדכון ממונה בטיחות',desc:'אישור בכתב + סיור מקדים',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'אישורי מטמנה',desc:'פינוי ההריסה למטמנה מורשית',status:'critical',notes:'יש למסור דחוף',action:'לטיפול דחוף',resp:'מנהל פרויקט',noteText:'',notePhotos:[]},
+    {topic:'גנרטור',desc:'תסקיר גנרטור',status:'ok',notes:'יש תסקיר באתר',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'ציוד נדרש',desc:'קונוסים, שילוט, קסדות, משקפי הגנה, וסטים',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+  ]},
+  difon: { name:'דיפון', rows:[
+    {topic:'אישור מודד לתחילת עבודות',desc:'סימון גבולות מגרש וקידוחי דיפון',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'ברזל - עפ"י תכנית',desc:'כמות + קוטר + אורך מוטות',status:'ok',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'קוצים בולטים - ראש כלונס',desc:'לוודא עפ"י תכנית',status:'ok',notes:'',action:'',resp:'מנהל פרויקט',noteText:'',notePhotos:[]},
+    {topic:'אופי הקידוח',desc:'מיפוי תכנית קידוח, קבלן כלונסאות, ספק בטון',status:'issue',notes:'',action:'',resp:'מנהל עבודה',noteText:'',notePhotos:[]},
+    {topic:'צנרות גמא',desc:'לפי דוח יועץ קרקע',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'יועץ קרקע',desc:'הזמנה לסיור בתחילת קידוחים',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'פינוי אדמה',desc:'תיאום פינוי בזמן הקידוחים',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'בטון - יציקת כלונסאות',desc:'משאבה + בטון מהמפעל עפ"י תכנית',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'בדיקות סוניות / אולטראסוניות',desc:'ניקוי בטון + הזמנת בודק + מילוי מים',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'יציקה רצופה + שומרי מרחק',desc:'יציקה מלאה + שומרי מרחק',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'בדיקות קבלן קידוחים',desc:'עומק בור + קוטר בור + פלס',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+  ]},
+  ugenim: { name:'עוגנים', rows:[
+    {topic:'אישור תכנית קבלן העוגנים',desc:'אישור על ידי מתכנן השלד',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'ביטון קורת פלדה',desc:'וידוא כלפי הכלונסאות',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'יועץ קרקע + מתכנן שלד',desc:'פיקוח עליון',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'קידוח עוגן עפ"י תכנית',desc:'',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+    {topic:'סימון מודד',desc:'מיקום עוגנים + קורות קשר',status:'',notes:'',action:'',resp:'',noteText:'',notePhotos:[]},
+  ]},
+};
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('sigDate').value = new Date().toISOString().split('T')[0];
+  initSig();
+  initDragDrop('planZone', handlePlanFiles);
+
+  // Load saved draft or apply profile
+  const hasDraft = localStorage.getItem('insp_v6_draft');
+  if (hasDraft) {
+    loadDraft();
+  } else {
+    // auto-fill from saved profile
+    applyProfile();
+  }
+
+  refreshDash();
+
+  // Start autosave — every 3 seconds when there's a change
+  document.body.addEventListener('input', scheduleAutoSave);
+  document.body.addEventListener('change', scheduleAutoSave);
+  // Also save before leaving
+  window.addEventListener('beforeunload', () => autoSave());
+  // Initial hash
+  setTimeout(() => { lastSaveHash = getStateSnapshot(); }, 500);
+});
+
+// ══════════════════════════════════════════════
+// LOGO
+// ══════════════════════════════════════════════
+function handleLogo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    logoSrc = ev.target.result;
+    document.getElementById('print-logo-img').src = logoSrc;
+    document.getElementById('print-logo-img').style.display = 'block';
+    document.getElementById('print-logo-fallback').style.display = 'none';
+    document.getElementById('logoPreview').src = logoSrc;
+    document.getElementById('logoPreviewWrap').style.display = 'block';
+    document.getElementById('logoZone').style.display = 'none';
+    showToast('🖼️ לוגו הועלה');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+  logoSrc = null;
+  document.getElementById('print-logo-img').src = '';
+  document.getElementById('print-logo-img').style.display = 'none';
+  document.getElementById('print-logo-fallback').style.display = 'block';
+  document.getElementById('logoPreviewWrap').style.display = 'none';
+  document.getElementById('logoZone').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════
+// PLOTS
+// ══════════════════════════════════════════════
+function addPlot() {
+  const name = prompt('שם המגרש:', 'מגרש ' + (plots.length + 1));
+  if (!name) return;
+  const plotId = 'plot_' + Date.now();
+  const plot = { id: plotId, name, chapters: [] };
+  plots.push(plot);
+  renderPlotInMain(plot);
+  renderPlotInNav(plot);
+  // add to notes filter
+  const sel = document.getElementById('notes-filter-plot');
+  const opt = document.createElement('option');
+  opt.value = plotId; opt.textContent = name; sel.appendChild(opt);
+  showPage('plots', null);
+  showToast('🏗️ מגרש "' + name + '" נוסף');
+  refreshDash();
+}
+
+function renamePlot(plotId) {
+  const plot = plots.find(p => p.id === plotId);
+  if (!plot) return;
+  const name = prompt('שם חדש למגרש:', plot.name);
+  if (!name) return;
+  plot.name = name;
+  document.getElementById('plot-hdr-name-' + plotId).textContent = name;
+  document.getElementById('nav-plot-label-' + plotId).textContent = name;
+  const opt = document.querySelector(`#notes-filter-plot option[value="${plotId}"]`);
+  if (opt) opt.textContent = name;
+  showToast('✏️ שם המגרש עודכן');
+}
+
+function deletePlot(plotId) {
+  if (!confirm('למחוק מגרש זה?')) return;
+  plots = plots.filter(p => p.id !== plotId);
+  document.getElementById('plot-card-' + plotId)?.remove();
+  document.getElementById('nav-plot-group-' + plotId)?.remove();
+  const opt = document.querySelector(`#notes-filter-plot option[value="${plotId}"]`);
+  if (opt) opt.remove();
+  refreshDash(); updateSummaryTable(); refreshNotesList();
+  showToast('🗑️ מגרש נמחק');
+}
+
+function renderPlotInMain(plot) {
+  const container = document.getElementById('plots-container');
+  const div = document.createElement('div');
+  div.className = 'plot-card'; div.id = 'plot-card-' + plot.id;
+  div.innerHTML = `
+    <div class="plot-card-header" onclick="togglePlotCard('${plot.id}')">
+      <span style="font-size:18px">🏗️</span>
+      <span class="plot-card-title" id="plot-hdr-name-${plot.id}">${plot.name}</span>
+      <span class="plot-card-meta" id="plot-hdr-meta-${plot.id}">0 פרקים</span>
+      <button class="btn btn-sm no-print" style="background:rgba(255,255,255,.1);color:#ccc;border:none;" onclick="event.stopPropagation();renamePlot('${plot.id}')">✏️</button>
+      <button class="btn btn-sm no-print" style="background:rgba(200,50,50,.2);color:#f88;border:none;" onclick="event.stopPropagation();deletePlot('${plot.id}')">🗑</button>
+      <span class="plot-caret-lg">▾</span>
+    </div>
+    <div class="plot-card-body" id="plot-body-${plot.id}">
+      <div id="chapters-container-${plot.id}"></div>
+      <div style="padding:8px 18px 14px;display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+        <button class="btn btn-sm btn-accent" onclick="addChapterFromTemplate('${plot.id}','harisah')">+ הריסה</button>
+        <button class="btn btn-sm btn-accent" onclick="addChapterFromTemplate('${plot.id}','difon')">+ דיפון</button>
+        <button class="btn btn-sm btn-accent" onclick="addChapterFromTemplate('${plot.id}','ugenim')">+ עוגנים</button>
+        <button class="btn btn-sm btn-sec" onclick="addBlankChapter('${plot.id}')">+ פרק ריק</button>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function togglePlotCard(plotId) {
+  document.getElementById('plot-card-' + plotId)?.classList.toggle('collapsed');
+}
+
+function renderPlotInNav(plot) {
+  const nav = document.getElementById('plots-nav');
+  const grp = document.createElement('div');
+  grp.className = 'plot-group open'; grp.id = 'nav-plot-group-' + plot.id;
+  grp.innerHTML = `
+    <div class="plot-header" onclick="toggleNavGroup('${plot.id}')">
+      <span style="font-size:13px">🏗️</span>
+      <span class="plot-label" id="nav-plot-label-${plot.id}">${plot.name}</span>
+      <span class="plot-caret">▸</span>
+    </div>
+    <div class="plot-children" id="nav-plot-children-${plot.id}"></div>
+  `;
+  nav.appendChild(grp);
+}
+
+function toggleNavGroup(plotId) {
+  document.getElementById('nav-plot-group-' + plotId)?.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════
+// CHAPTERS
+// ══════════════════════════════════════════════
+function addChapterFromTemplate(plotId, key) {
+  const tpl = DEFAULT_CHAPTERS[key];
+  if (!tpl) return;
+  const chapterId = 'ch_' + Date.now();
+
+  // Use saved custom template if exists, else fall back to built-in default
+  const savedRows = getCustomTemplate(tpl.name);
+  const sourceRows = savedRows || tpl.rows;
+
+  const chapter = {
+    id: chapterId,
+    name: tpl.name,
+    rows: sourceRows.map(r => ({...r, noteText: r.noteText||'', notePhotos: r.notePhotos ? [...r.notePhotos] : []})),
+    photos: []
+  };
+  const plot = plots.find(p => p.id === plotId);
+  if (!plot) return;
+  if (plot.chapters.find(c => c.name === tpl.name) && !confirm(`פרק "${tpl.name}" קיים. להוסיף עותק?`)) return;
+  plot.chapters.push(chapter);
+  renderChapterBlock(plotId, chapter);
+  addChapterToNav(plotId, chapter);
+  updatePlotMeta(plotId);
+  updateSummaryTable();
+  refreshDash();
+  const srcLabel = savedRows ? ' (שמורה)' : '';
+  showToast('📋 פרק "' + tpl.name + '"' + srcLabel + ' נוסף');
+}
+
+function addBlankChapter(plotId) {
+  const name = prompt('שם הפרק:');
+  if (!name) return;
+  const chapterId = 'ch_' + Date.now();
+  const chapter = { id: chapterId, name, rows: [], photos: [] };
+  const plot = plots.find(p => p.id === plotId);
+  if (!plot) return;
+  plot.chapters.push(chapter);
+  renderChapterBlock(plotId, chapter);
+  addChapterToNav(plotId, chapter);
+  updatePlotMeta(plotId);
+  updateSummaryTable();
+  refreshDash();
+  showToast('📋 פרק "' + name + '" נוסף');
+}
+
+function renderChapterBlock(plotId, chapter) {
+  const container = document.getElementById('chapters-container-' + plotId);
+  const div = document.createElement('div');
+  div.className = 'chapter-block'; div.id = 'chapter-block-' + chapter.id;
+  div.innerHTML = `
+    <div class="chapter-block-header" onclick="toggleChapter('${chapter.id}')">
+      <span class="chapter-name-display" id="ch-name-display-${chapter.id}">${chapter.name}</span>
+      <div class="chapter-stats" id="ch-stats-${chapter.id}"></div>
+      <div class="flex gap-6 no-print" onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-sec" style="padding:3px 8px;font-size:10.5px" onclick="openRenameModal('${plotId}','${chapter.id}')">✏️ שנה שם</button>
+        <button class="btn btn-sm btn-danger" style="padding:3px 8px;font-size:10.5px" onclick="deleteChapter('${plotId}','${chapter.id}')">🗑</button>
+      </div>
+      <span class="ch-caret">▾</span>
+    </div>
+    <div class="chapter-block-body" id="ch-body-${chapter.id}">
+      <div class="insp-table-wrap">
+        <table class="insp-table" id="ch-table-${chapter.id}">
+        <thead>
+          <tr>
+            <th class="td-num">#</th><th class="td-topic">נושא</th><th class="td-desc">תיאור</th>
+            <th class="td-status">סטטוס</th><th class="td-notes">דגשים / הערות</th>
+            <th class="td-action">לטיפול</th>
+            <th class="no-print" style="width:50px;text-align:center">הערה</th>
+            <th class="no-print" style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="ch-tbody-${chapter.id}"></tbody>
+      </table>
+      </div>
+      <button class="add-row-btn no-print" onclick="addChapterRow('${plotId}','${chapter.id}')">+ הוסף שורה</button>
+      <div style="margin-top:14px" class="no-print">
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:6px">📷 תמונות פרק</div>
+        <div class="upload-zone" id="phzone-${chapter.id}" style="padding:14px">
+          <input type="file" accept="image/*" capture="environment" multiple onchange="handleChapterPhotos(event,'${plotId}','${chapter.id}')">
+          <div style="font-size:18px">📷</div>
+          <div style="font-size:11px;font-weight:600;margin-top:4px">גרור תמונות לכאן</div>
+        </div>
+      </div>
+      <div class="ch-photos-grid" id="ch-photos-${chapter.id}"></div>
+    </div>
+  `;
+  container.appendChild(div);
+  chapter.rows.forEach((row, i) => appendRowToChapter(plotId, chapter.id, row, i));
+  updateChapterStats(chapter.id);
+  initDragDrop('phzone-' + chapter.id, files => handleChapterPhotoFiles(files, plotId, chapter.id));
+}
+
+function toggleChapter(chId) {
+  document.getElementById('chapter-block-' + chId)?.classList.toggle('open');
+}
+
+function deleteChapter(plotId, chapterId) {
+  if (!confirm('למחוק פרק זה?')) return;
+  const plot = plots.find(p => p.id === plotId);
+  if (!plot) return;
+  plot.chapters = plot.chapters.filter(c => c.id !== chapterId);
+  document.getElementById('chapter-block-' + chapterId)?.remove();
+  document.getElementById('nav-ch-' + chapterId)?.remove();
+  updatePlotMeta(plotId);
+  updateSummaryTable(); refreshDash(); refreshNotesList();
+  showToast('🗑️ פרק נמחק');
+}
+
+// ══════════════════════════════════════════════
+// RENAME
+// ══════════════════════════════════════════════
+function openRenameModal(plotId, chapterId) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch) return;
+  renameTarget = { plotId, chapterId };
+  document.getElementById('renameInput').value = ch.name;
+  document.getElementById('renameModal').classList.add('open');
+  setTimeout(() => document.getElementById('renameInput').focus(), 100);
+}
+
+function closeRenameModal() {
+  document.getElementById('renameModal').classList.remove('open');
+  renameTarget = null;
+}
+
+function confirmRename() {
+  if (!renameTarget) return;
+  const newName = document.getElementById('renameInput').value.trim();
+  if (!newName) return;
+  const { plotId, chapterId } = renameTarget;
+  const ch = getChapter(plotId, chapterId);
+  if (!ch) return;
+  ch.name = newName;
+  document.getElementById('ch-name-display-' + chapterId).textContent = newName;
+  const navEl = document.querySelector(`#nav-ch-${chapterId} .nav-ch-name`);
+  if (navEl) navEl.textContent = newName;
+  closeRenameModal();
+  updateSummaryTable(); refreshNotesList();
+  showToast('✏️ שם עודכן: ' + newName);
+}
+
+document.getElementById('renameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmRename();
+  if (e.key === 'Escape') closeRenameModal();
+});
+
+// ══════════════════════════════════════════════
+// ROWS
+// ══════════════════════════════════════════════
+function appendRowToChapter(plotId, chapterId, row, idx) {
+  const tbody = document.getElementById('ch-tbody-' + chapterId);
+  if (!tbody) return;
+
+  const rowUid = `${chapterId}-${idx}`;
+  const hasNote = row.noteText || (row.notePhotos && row.notePhotos.length > 0);
+
+  const chips = [
+    ['ok','chip-ok','✅ תקין'],
+    ['issue','chip-issue','⚠️ לטיפול'],
+    ['critical','chip-crit','🚨 דחוף'],
+    ['na','chip-na','לא רלוונטי'],
+  ].map(([val,cls,lbl]) =>
+    `<div class="chip ${cls} ${row.status===val?'on':''}" onclick="setRowStatus('${plotId}','${chapterId}',${idx},'${val}',this)">${lbl}</div>`
+  ).join('');
+
+  // existing note photos HTML
+  const notePhotosHtml = (row.notePhotos||[]).map(p => `
+    <div class="note-photo-wrap" id="nph-wrap-${p.id}">
+      <img src="${p.src}" class="note-photo-thumb" onclick="bigPhoto('${p.src}')">
+      <button class="note-ph-del" onclick="removeInlineNotePhoto('${chapterId}',${idx},'${p.id}','${rowUid}')">✕</button>
+    </div>`).join('');
+
+  // main data row
+  const tr = document.createElement('tr');
+  tr.id = `tr-${rowUid}`;
+  tr.className = 'row-main';
+  tr.innerHTML = `
+    <td class="td-num" style="vertical-align:top;padding-top:11px">${idx+1}</td>
+    <td class="td-topic"><textarea class="cell-in" rows="2" oninput="setRowField('${plotId}','${chapterId}',${idx},'topic',this.value)">${row.topic||''}</textarea></td>
+    <td class="td-desc"><textarea class="cell-in" rows="3" oninput="setRowField('${plotId}','${chapterId}',${idx},'desc',this.value)">${row.desc||''}</textarea></td>
+    <td class="td-status"><div class="chip-row" id="chips-${rowUid}">${chips}</div></td>
+    <td class="td-notes"><textarea class="cell-in" rows="3" oninput="setRowField('${plotId}','${chapterId}',${idx},'notes',this.value)">${row.notes||''}</textarea></td>
+    <td class="td-action">
+      <input type="text" class="cell-in" value="${row.action||''}" placeholder="—" oninput="setRowField('${plotId}','${chapterId}',${idx},'action',this.value)">
+      ${row.resp ? `<div class="resp-tag">${row.resp}</div>` : ''}
+    </td>
+    <td class="no-print" style="vertical-align:top;padding-top:8px;text-align:center">
+      <button class="note-btn" id="note-toggle-btn-${rowUid}"
+        onclick="toggleInlineNote('${rowUid}')" title="הוסף הערה למפקח">
+        📝${hasNote?'<span class="note-dot"></span>':''}
+      </button>
+    </td>
+    <td class="no-print" style="vertical-align:top;padding-top:8px">
+      <button class="btn btn-danger btn-sm" style="padding:3px 7px" onclick="deleteRow('${plotId}','${chapterId}',${idx})">🗑</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+
+  // inline note row (always in DOM, toggled visible)
+  const noteRow = document.createElement('tr');
+  noteRow.id = `note-tr-${rowUid}`;
+  noteRow.style.display = hasNote ? '' : 'none';
+  noteRow.innerHTML = `
+    <td style="background:#f8f6ff;padding:0;border-bottom:2px solid #d8c8f8;" colspan="8">
+      <div style="padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--accent)">📝 הערת מפקח לנושא זה</span>
+          <button class="no-print btn btn-sm" style="padding:1px 7px;background:transparent;color:#aaa;border:none;font-size:12px;margin-right:auto" onclick="toggleInlineNote('${rowUid}')">✕ סגור</button>
+        </div>
+        <textarea id="inline-note-${rowUid}" class="note-textarea" rows="2"
+          placeholder="כתוב הערה לנושא '${(row.topic||'').replace(/'/g,"&#39;").replace(/`/g,'&#96;')}' ..."
+          oninput="setRowField('${plotId}','${chapterId}',${idx},'noteText',this.value);updateNoteBtnStyle('${rowUid}')"
+          style="min-height:52px">${row.noteText||''}</textarea>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px">תמונות:</span>
+          <div class="note-photos-mini" id="inline-note-photos-${rowUid}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${notePhotosHtml}
+            <label class="note-upload-mini no-print" title="הוסף תמונה">
+              📷
+              <input type="file" accept="image/*" capture="environment" multiple onchange="addInlineNotePhoto(event,'${plotId}','${chapterId}',${idx},'${rowUid}')">
+            </label>
+          </div>
+        </div>
+      </div>
+    </td>
+  `;
+  tbody.appendChild(noteRow);
+}
+
+function toggleInlineNote(rowUid) {
+  const noteRow = document.getElementById('note-tr-' + rowUid);
+  if (!noteRow) return;
+  const isVisible = noteRow.style.display !== 'none';
+  noteRow.style.display = isVisible ? 'none' : '';
+  if (!isVisible) {
+    // focus textarea
+    setTimeout(() => document.getElementById('inline-note-' + rowUid)?.focus(), 50);
+  }
+}
+
+function updateNoteBtnStyle(rowUid) {
+  const textarea = document.getElementById('inline-note-' + rowUid);
+  const btn = document.getElementById('note-toggle-btn-' + rowUid);
+  if (!btn) return;
+  const hasContent = textarea && textarea.value.trim().length > 0;
+  const photoWrap = document.getElementById('inline-note-photos-' + rowUid);
+  const hasPhotos = photoWrap && photoWrap.querySelectorAll('.note-photo-wrap').length > 0;
+  const hasNote = hasContent || hasPhotos;
+  if (hasNote) {
+    btn.classList.add('has-note');
+    btn.innerHTML = '📝<span class="note-dot"></span>';
+  } else {
+    btn.classList.remove('has-note');
+    btn.innerHTML = '📝';
+  }
+  refreshNoteBadge();
+}
+
+function addInlineNotePhoto(e, plotId, chapterId, idx, rowUid) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch || !ch.rows[idx]) return;
+  const row = ch.rows[idx];
+  if (!row.notePhotos) row.notePhotos = [];
+
+  Array.from(e.target.files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const ph = { id: 'nph_' + Date.now() + Math.random().toString(36).slice(2,4), src: ev.target.result };
+      row.notePhotos.push(ph);
+      const container = document.getElementById('inline-note-photos-' + rowUid);
+      const uploadBtn = container.querySelector('.note-upload-mini');
+      const wrap = document.createElement('div');
+      wrap.className = 'note-photo-wrap'; wrap.id = 'nph-wrap-' + ph.id;
+      wrap.innerHTML = `
+        <img src="${ph.src}" class="note-photo-thumb" onclick="bigPhoto('${ph.src}')">
+        <button class="note-ph-del" onclick="removeInlineNotePhoto('${chapterId}',${idx},'${ph.id}','${rowUid}')">✕</button>
+      `;
+      container.insertBefore(wrap, uploadBtn);
+      updateNoteBtnStyle(rowUid);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function removeInlineNotePhoto(chapterId, idx, phId, rowUid) {
+  for (const plot of plots) {
+    const ch = plot.chapters.find(c => c.id === chapterId);
+    if (ch && ch.rows[idx]) {
+      ch.rows[idx].notePhotos = (ch.rows[idx].notePhotos||[]).filter(p => p.id !== phId);
+      break;
+    }
+  }
+  document.getElementById('nph-wrap-' + phId)?.remove();
+  updateNoteBtnStyle(rowUid);
+}
+
+function setRowField(plotId, chapterId, idx, field, val) {
+  const ch = getChapter(plotId, chapterId);
+  if (ch && ch.rows[idx]) ch.rows[idx][field] = val;
+}
+
+function setRowStatus(plotId, chapterId, idx, val, el) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch || !ch.rows[idx]) return;
+  ch.rows[idx].status = val;
+  const wrap = document.getElementById(`chips-${chapterId}-${idx}`);
+  if (wrap) wrap.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  updateChapterStats(chapterId);
+  refreshDash(); updateSummaryTable();
+  scheduleAutoSave();
+}
+
+function addChapterRow(plotId, chapterId) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch) return;
+  const row = { topic:'', desc:'', status:'', notes:'', action:'', resp:'', noteText:'', notePhotos:[] };
+  ch.rows.push(row);
+  appendRowToChapter(plotId, chapterId, row, ch.rows.length - 1);
+  updateChapterStats(chapterId); updateSummaryTable();
+}
+
+function deleteRow(plotId, chapterId, idx) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch) return;
+  ch.rows.splice(idx, 1);
+  const tbody = document.getElementById('ch-tbody-' + chapterId);
+  if (tbody) tbody.innerHTML = '';
+  ch.rows.forEach((r, i) => appendRowToChapter(plotId, chapterId, r, i));
+  updateChapterStats(chapterId); refreshDash(); updateSummaryTable();
+}
+
+// ══════════════════════════════════════════════
+// CHAPTER PHOTOS
+// ══════════════════════════════════════════════
+function handleChapterPhotos(e, plotId, chapterId) {
+  handleChapterPhotoFiles(e.target.files, plotId, chapterId);
+}
+
+function handleChapterPhotoFiles(files, plotId, chapterId) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch) return;
+  let count = 0;
+  Array.from(files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const ph = { id: 'ph_'+Date.now()+Math.random().toString(36).slice(2,4), src:e.target.result, caption:f.name.replace(/\.[^.]+$/,''), status:'none' };
+      ch.photos.push(ph);
+      renderChapterPhoto(chapterId, ph);
+      updateChapterStats(chapterId); refreshDash();
+    };
+    reader.readAsDataURL(f);
+    count++;
+  });
+  if (count) showToast('📷 ' + count + ' תמונות הועלו');
+}
+
+function renderChapterPhoto(chapterId, ph) {
+  const grid = document.getElementById('ch-photos-' + chapterId);
+  if (!grid) return;
+  const div = document.createElement('div');
+  div.className = 'photo-card'; div.id = 'ph-' + ph.id;
+  div.innerHTML = `
+    <div class="ph-dot ${ph.status}" id="ph-dot-${ph.id}"></div>
+    <button class="ph-del no-print" onclick="removeChapterPhoto('${chapterId}','${ph.id}')">✕</button>
+    <img class="ph-thumb" src="${ph.src}" onclick="bigPhoto('${ph.src}')">
+    <div class="ph-info">
+      <input class="ph-caption" type="text" value="${ph.caption}" placeholder="כיתוב...">
+      <select class="no-print" style="font-size:10px;padding:2px 4px;margin-top:4px;border:1px solid var(--border);background:var(--surface);border-radius:3px;width:100%;direction:rtl;font-family:'Heebo',sans-serif"
+        onchange="setPhotoStatus('${chapterId}','${ph.id}',this.value)">
+        <option value="none">ללא סטטוס</option><option value="ok">✅ תקין</option>
+        <option value="issue">⚠️ ליקוי</option><option value="critical">⛔ קריטי</option>
+      </select>
+    </div>
+  `;
+  grid.appendChild(div);
+}
+
+function removeChapterPhoto(chapterId, phId) {
+  for (const plot of plots) {
+    const ch = plot.chapters.find(c => c.id === chapterId);
+    if (ch) { ch.photos = ch.photos.filter(p => p.id !== phId); break; }
+  }
+  document.getElementById('ph-' + phId)?.remove();
+  updateChapterStats(chapterId); refreshDash();
+}
+
+function setPhotoStatus(chapterId, phId, val) {
+  for (const plot of plots) {
+    const ch = plot.chapters.find(c => c.id === chapterId);
+    if (ch) { const ph = ch.photos.find(p => p.id === phId); if (ph) { ph.status = val; const d = document.getElementById('ph-dot-'+phId); if(d) d.className='ph-dot '+val; } break; }
+  }
+}
+
+// ══════════════════════════════════════════════
+// NOTES PAGE — per topic row
+// ══════════════════════════════════════════════
+function refreshNotesList() {
+  const list = document.getElementById('notes-list');
+  const filterPlot = document.getElementById('notes-filter-plot').value;
+  const filterStatus = document.getElementById('notes-filter-status').value;
+
+  let items = [];
+  plots.forEach(plot => {
+    if (filterPlot !== 'all' && plot.id !== filterPlot) return;
+    plot.chapters.forEach(ch => {
+      ch.rows.forEach((row, rowIdx) => {
+        if (filterStatus !== 'all' && row.status !== filterStatus) return;
+        items.push({ plot, ch, row, rowIdx });
+      });
+    });
+  });
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="text-muted text-sm" style="padding:24px;text-align:center">אין נושאים. הוסף מגרשים ופרקים.</div>';
+    document.getElementById('badge-notes').textContent = 0;
+    return;
+  }
+
+  document.getElementById('badge-notes').textContent = items.filter(i => i.row.noteText || i.row.notePhotos?.length).length;
+
+  list.innerHTML = '';
+  items.forEach(({ plot, ch, row, rowIdx }) => {
+    const statusBadge = row.status === 'ok'
+      ? '<span class="pill pill-ok">✅ תקין</span>'
+      : row.status === 'issue' ? '<span class="pill pill-issue">⚠️ לטיפול</span>'
+      : row.status === 'critical' ? '<span class="pill pill-crit">🚨 דחוף</span>'
+      : '';
+
+    const noteId = `note-${ch.id}-${rowIdx}`;
+    const div = document.createElement('div');
+    div.className = 'note-item';
+    div.id = 'note-item-' + noteId;
+
+    div.innerHTML = `
+      <div class="note-item-header" onclick="toggleNoteItem('${noteId}')">
+        <div>
+          <div class="note-item-title">${row.topic || '(ללא שם)'}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:3px">
+            ${statusBadge}
+            <span class="note-item-plot">${plot.name} › ${ch.name}</span>
+            ${row.noteText ? '<span style="font-size:10px;background:#e8f0ff;color:#2471a3;padding:1px 7px;border-radius:10px;font-weight:700">📝 יש הערה</span>' : ''}
+            ${(row.notePhotos && row.notePhotos.length > 0) ? `<span style="font-size:10px;background:#eaf5ee;color:var(--ok);padding:1px 7px;border-radius:10px;font-weight:700">📷 ${row.notePhotos.length}</span>` : ''}
+          </div>
+        </div>
+        <span style="color:#aaa;font-size:12px;transition:transform .2s" id="note-caret-${noteId}">▾</span>
+      </div>
+      <div class="note-item-body" id="note-body-${noteId}" style="${row.noteText || (row.notePhotos && row.notePhotos.length) ? '' : 'display:none'}">
+        <div class="field">
+          <label>הערה לנושא זה</label>
+          <textarea class="note-textarea" rows="3" placeholder="הוסף הערה לנושא '${(row.topic||'').replace(/'/g,"&#39;")}' ..."
+            oninput="setRowField('${plot.id}','${ch.id}',${rowIdx},'noteText',this.value);refreshNoteBadge()"
+          >${row.noteText||''}</textarea>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">תמונות לנושא זה</div>
+          <div class="note-photos-mini" id="note-photos-${noteId}">
+            ${(row.notePhotos||[]).map(p => `
+              <div class="note-photo-wrap">
+                <img src="${p.src}" class="note-photo-thumb" onclick="bigPhoto('${p.src}')">
+                <button class="note-ph-del" onclick="removeNotePhoto('${ch.id}',${rowIdx},'${p.id}','${noteId}')">✕</button>
+              </div>
+            `).join('')}
+            <label class="note-upload-mini" title="הוסף תמונה">
+              📷
+              <input type="file" accept="image/*" capture="environment" multiple onchange="addNotePhoto(event,'${plot.id}','${ch.id}',${rowIdx},'${noteId}')">
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleNoteItem(noteId) {
+  const body = document.getElementById('note-body-' + noteId);
+  const caret = document.getElementById('note-caret-' + noteId);
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (caret) caret.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+function addNotePhoto(e, plotId, chapterId, rowIdx, noteId) {
+  const ch = getChapter(plotId, chapterId);
+  if (!ch || !ch.rows[rowIdx]) return;
+  const row = ch.rows[rowIdx];
+  if (!row.notePhotos) row.notePhotos = [];
+
+  Array.from(e.target.files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const ph = { id: 'nph_' + Date.now() + Math.random().toString(36).slice(2,4), src: ev.target.result };
+      row.notePhotos.push(ph);
+      // Inject thumb before the upload btn
+      const container = document.getElementById('note-photos-' + noteId);
+      const uploadBtn = container.querySelector('.note-upload-mini');
+      const wrap = document.createElement('div');
+      wrap.className = 'note-photo-wrap'; wrap.id = 'nph-wrap-' + ph.id;
+      wrap.innerHTML = `
+        <img src="${ph.src}" class="note-photo-thumb" onclick="bigPhoto('${ph.src}')">
+        <button class="note-ph-del" onclick="removeNotePhoto('${chapterId}',${rowIdx},'${ph.id}','${noteId}')">✕</button>
+      `;
+      container.insertBefore(wrap, uploadBtn);
+      refreshNoteBadge();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function removeNotePhoto(chapterId, rowIdx, phId, noteId) {
+  for (const plot of plots) {
+    const ch = plot.chapters.find(c => c.id === chapterId);
+    if (ch && ch.rows[rowIdx]) {
+      ch.rows[rowIdx].notePhotos = (ch.rows[rowIdx].notePhotos||[]).filter(p => p.id !== phId);
+      break;
+    }
+  }
+  document.getElementById('nph-wrap-' + phId)?.remove();
+  refreshNoteBadge();
+}
+
+function refreshNoteBadge() {
+  let count = 0;
+  plots.forEach(plot => plot.chapters.forEach(ch => ch.rows.forEach(r => { if (r.noteText || (r.notePhotos && r.notePhotos.length)) count++; })));
+  document.getElementById('badge-notes').textContent = count;
+}
+
+// ══════════════════════════════════════════════
+// CHAPTER STATS
+// ══════════════════════════════════════════════
+function updateChapterStats(chapterId) {
+  let ch = null;
+  for (const plot of plots) { ch = plot.chapters.find(c => c.id === chapterId); if(ch) break; }
+  if (!ch) return;
+  const ok = ch.rows.filter(r => r.status === 'ok').length;
+  const issue = ch.rows.filter(r => r.status === 'issue').length;
+  const crit = ch.rows.filter(r => r.status === 'critical').length;
+  const statsEl = document.getElementById('ch-stats-' + chapterId);
+  if (statsEl) statsEl.innerHTML = `
+    <span class="ch-stat cs-ok">✅${ok}</span>
+    ${issue?`<span class="ch-stat cs-issue">⚠️${issue}</span>`:''}
+    ${crit?`<span class="ch-stat cs-crit">🚨${crit}</span>`:''}
+    <span class="ch-stat" style="background:var(--surface2);color:#888">${ch.rows.length}</span>
+    ${ch.photos.length?`<span class="ch-stat" style="background:#e8f0ff;color:var(--info)">📷${ch.photos.length}</span>`:''}
+  `;
+  const badge = document.getElementById('nav-ch-badge-' + chapterId);
+  if (badge) badge.textContent = crit || issue || ok || ch.rows.length;
+}
+
+function addChapterToNav(plotId, chapter) {
+  const children = document.getElementById('nav-plot-children-' + plotId);
+  if (!children) return;
+  const div = document.createElement('div');
+  div.className = 'chapter-item'; div.id = 'nav-ch-' + chapter.id;
+  div.innerHTML = `<span class="sb-ico" style="font-size:12px">📋</span><span class="nav-ch-name">${chapter.name}</span><span class="ch-badge" id="nav-ch-badge-${chapter.id}">0</span>`;
+  div.onclick = () => {
+    showPage('plots', null);
+    const block = document.getElementById('chapter-block-' + chapter.id);
+    if (block) { block.classList.add('open'); block.scrollIntoView({behavior:'smooth',block:'start'}); }
+    const plotCard = document.getElementById('plot-card-' + plotId);
+    if (plotCard) plotCard.classList.remove('collapsed');
+  };
+  children.appendChild(div);
+}
+
+function updatePlotMeta(plotId) {
+  const plot = plots.find(p => p.id === plotId);
+  const meta = document.getElementById('plot-hdr-meta-' + plotId);
+  if (meta && plot) meta.textContent = plot.chapters.length + ' פרקים';
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function refreshDash() {
+  const g = id => document.getElementById(id)?.value || '—';
+  ['lekavod','yozem','kablan','bodek','siteAddress','reportDate'].forEach(k => {
+    const el = document.getElementById('d-' + k.replace('site','').replace('Address','address'));
+    if (el) el.textContent = g(k);
+  });
+  document.getElementById('d-lekavod').textContent = g('lekavod');
+  document.getElementById('d-yozem').textContent = g('yozem');
+  document.getElementById('d-kablan').textContent = g('kablan');
+  document.getElementById('d-bodek').textContent = g('bodek');
+  document.getElementById('d-address').textContent = g('siteAddress');
+  document.getElementById('d-date').textContent = g('reportDate');
+  document.getElementById('reportBadge').textContent = g('siteAddress') !== '—' ? g('siteAddress') : 'דוח —';
+
+  // Update print header
+  document.getElementById('pm-lekavod').textContent = g('lekavod');
+  document.getElementById('pm-address').textContent = g('siteAddress');
+  document.getElementById('pm-date').textContent = g('reportDate');
+  document.getElementById('pm-bodek').textContent = g('bodek');
+
+  let ok=0, issue=0, crit=0, photoCount=0;
+  plots.forEach(p => p.chapters.forEach(ch => {
+    ch.rows.forEach(r => { if(r.status==='ok')ok++; else if(r.status==='issue')issue++; else if(r.status==='critical')crit++; });
+    photoCount += ch.photos.length;
+  }));
+  document.getElementById('st-ok').textContent = ok;
+  document.getElementById('st-issue').textContent = issue;
+  document.getElementById('st-crit').textContent = crit;
+  document.getElementById('st-photos').textContent = photoCount;
+
+  // Refresh filter panel if one is active
+  if (dashFilterStatus) renderDashFilter(dashFilterStatus);
+}
+
+// ── DASHBOARD STATUS FILTER ──
+function toggleDashFilter(status) {
+  if (dashFilterStatus === status) {
+    clearDashFilter();
+    return;
+  }
+  dashFilterStatus = status;
+  // Update card highlight
+  ['ok','issue','crit'].forEach(s => {
+    const el = document.getElementById('stat-' + s);
+    if (el) el.classList.remove('active-filter');
+  });
+  const idMap = { ok:'stat-ok', issue:'stat-issue', critical:'stat-crit' };
+  const card = document.getElementById(idMap[status]);
+  if (card) card.classList.add('active-filter');
+
+  renderDashFilter(status);
+  // Scroll to panel
+  document.getElementById('dash-filter-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function clearDashFilter() {
+  dashFilterStatus = null;
+  ['ok','issue','crit'].forEach(s => {
+    document.getElementById('stat-' + s)?.classList.remove('active-filter');
+  });
+  const panel = document.getElementById('dash-filter-panel');
+  if (panel) panel.style.display = 'none';
+}
+
+function renderDashFilter(status) {
+  const labelMap = { ok: '✅ סעיפים תקינים', issue: '⚠️ סעיפים לטיפול', critical: '🚨 סעיפים לטיפול דחוף' };
+  const panel = document.getElementById('dash-filter-panel');
+  const list  = document.getElementById('dash-filter-list');
+  const title = document.getElementById('dash-filter-title');
+  if (!panel || !list) return;
+
+  title.textContent = labelMap[status] || 'סינון';
+
+  // Collect all matching rows
+  const items = [];
+  plots.forEach(pl => pl.chapters.forEach(ch => {
+    ch.rows.forEach((r, idx) => {
+      if (r.status === status) {
+        items.push({ plot: pl, chapter: ch, row: r, rowIdx: idx });
+      }
+    });
+  }));
+
+  if (items.length === 0) {
+    list.innerHTML = '<div style="padding:18px;text-align:center;color:#aaa;font-size:13px">אין סעיפים בסטטוס זה</div>';
+  } else {
+    list.innerHTML = items.map((it, i) => `
+      <div class="dash-filter-item" onclick="jumpToRow('${it.chapter.id}', ${it.rowIdx}, '${it.plot.id}')">
+        <span class="dfi-num">${i + 1}</span>
+        <div class="dfi-main">
+          <span class="dfi-topic">${it.row.topic || '(ללא שם)'}</span>
+          <span class="dfi-meta">${it.plot.name} › ${it.chapter.name}${it.row.action ? ' · ' + it.row.action : ''}</span>
+        </div>
+        <span class="dfi-badge ${status}">${labelMap[status].split(' ').slice(1).join(' ')}</span>
+        <span class="dfi-goto">עבור ›</span>
+      </div>
+    `).join('');
+  }
+
+  panel.style.display = 'block';
+}
+
+function jumpToRow(chapterId, rowIdx, plotId) {
+  // Navigate to plots page and open the right chapter
+  showPage('plots', document.getElementById('nav-plots'));
+  setTimeout(() => {
+    // expand plot card
+    const plotCard = document.getElementById('plot-card-' + plotId);
+    if (plotCard) plotCard.classList.remove('collapsed');
+    // expand chapter
+    const chBlock = document.getElementById('chapter-block-' + chapterId);
+    if (chBlock) {
+      chBlock.classList.add('open');
+      // scroll to the specific row
+      const tbody = document.getElementById('ch-tbody-' + chapterId);
+      if (tbody) {
+        const row = tbody.querySelectorAll('tr.row-main')[rowIdx];
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.style.transition = 'background .3s';
+          row.style.background = 'rgba(107,63,160,.12)';
+          setTimeout(() => { row.style.background = ''; }, 1800);
+        }
+      }
+    }
+  }, 100);
+}
+
+function updateSummaryTable() {
+  const tbody = document.getElementById('summary-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  plots.forEach(plot => {
+    if (!plot.chapters.length) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="font-weight:700">${plot.name}</td><td colspan="6" class="text-muted" style="font-size:11px">אין פרקים</td>`;
+      tbody.appendChild(tr); return;
+    }
+    plot.chapters.forEach((ch, ci) => {
+      const ok = ch.rows.filter(r=>r.status==='ok').length;
+      const issue = ch.rows.filter(r=>r.status==='issue').length;
+      const crit = ch.rows.filter(r=>r.status==='critical').length;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:700">${ci===0?plot.name:''}</td>
+        <td>${ch.name}</td>
+        <td><span class="tag">${ch.rows.length}</span></td>
+        <td>${ok?`<span class="pill pill-ok">${ok}</span>`:'—'}</td>
+        <td>${issue?`<span class="pill pill-issue">${issue}</span>`:'—'}</td>
+        <td>${crit?`<span class="pill pill-crit">${crit}</span>`:'—'}</td>
+        <td>${ch.photos.length?`<span class="pill" style="background:#e8f0ff;color:var(--info)">${ch.photos.length}</span>`:'—'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+// PLANS
+// ══════════════════════════════════════════════
+function handlePlans(e) { handlePlanFiles(e.target.files); }
+function handlePlanFiles(files) {
+  Array.from(files).forEach(f => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const p = { id:'pl_'+Date.now(), name:f.name, type:f.type, src:e.target.result, size:(f.size/1024).toFixed(0)+'KB' };
+      plans.push(p);
+      const isImg = p.type.startsWith('image/');
+      const div = document.createElement('div');
+      div.className = 'plan-card'; div.id = 'pl-'+p.id;
+      div.innerHTML = `
+        <div class="plan-prev">${isImg?`<img src="${p.src}">`:'📄'}</div>
+        <div class="plan-info">
+          <div class="plan-name">${p.name}</div><div class="plan-meta">${p.size}</div>
+          <div class="flex gap-8 mt-8 no-print">
+            <a href="${p.src}" download="${p.name}" class="btn btn-sec btn-sm">⬇️</a>
+            <button class="btn btn-danger btn-sm" onclick="document.getElementById('pl-${p.id}').remove();plans=plans.filter(x=>x.id!=='${p.id}');document.getElementById('badge-plans').textContent=plans.length;">🗑</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('planGrid').appendChild(div);
+      document.getElementById('badge-plans').textContent = plans.length;
+    };
+    reader.readAsDataURL(f);
+  });
+  showToast('📐 ' + files.length + ' תוכניות הועלו');
+}
+
+// ══════════════════════════════════════════════
+// SIGNATURE
+// ══════════════════════════════════════════════
+function initSig() {
+  const canvas = document.getElementById('sigCanvas');
+  if (!canvas) return;
+  sigCtx = canvas.getContext('2d');
+  sigCtx.strokeStyle = '#1a1a2e'; sigCtx.lineWidth = 2; sigCtx.lineCap = 'round';
+
+  // Set touch-action on canvas so the browser knows this element handles touch itself
+  canvas.style.touchAction = 'none';
+
+  const pos = e => {
+    const r = canvas.getBoundingClientRect();
+    const sx = canvas.width / r.width, sy = canvas.height / r.height;
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * sx, y: (t.clientY - r.top) * sy };
+  };
+
+  // Mouse events
+  canvas.addEventListener('mousedown',  e => { sigDrawing=true; const p=pos(e); lastX=p.x; lastY=p.y; });
+  canvas.addEventListener('mousemove',  e => { if(!sigDrawing)return; const p=pos(e); sigCtx.beginPath(); sigCtx.moveTo(lastX,lastY); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); lastX=p.x; lastY=p.y; });
+  canvas.addEventListener('mouseup',    () => sigDrawing=false);
+  canvas.addEventListener('mouseleave', () => sigDrawing=false);
+
+  // Touch events — preventDefault only on the canvas element itself (passive:false)
+  // This does NOT affect touches elsewhere on the page
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault(); // prevents scroll ONLY when touching canvas
+    sigDrawing=true; const p=pos(e); lastX=p.x; lastY=p.y;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault(); // prevents scroll ONLY when drawing on canvas
+    if(!sigDrawing) return;
+    const p=pos(e);
+    sigCtx.beginPath(); sigCtx.moveTo(lastX,lastY); sigCtx.lineTo(p.x,p.y); sigCtx.stroke();
+    lastX=p.x; lastY=p.y;
+  }, { passive: false });
+
+  canvas.addEventListener('touchend',   () => sigDrawing=false);
+  canvas.addEventListener('touchcancel',() => sigDrawing=false);
+}
+function clearSig(){sigCtx.clearRect(0,0,420,100);sigSaved=false;}
+function saveSig(){sigSaved=true;showToast('✍️ חתימה נשמרה');}
+
+// ══════════════════════════════════════════════
+// DRAG & DROP
+// ══════════════════════════════════════════════
+function initDragDrop(zoneId, handler) {
+  const z = document.getElementById(zoneId);
+  if (!z) return;
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag');});
+  z.addEventListener('dragleave',()=>z.classList.remove('drag'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');handler(e.dataTransfer.files);});
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function getChapter(plotId, chapterId) {
+  return plots.find(p=>p.id===plotId)?.chapters.find(c=>c.id===chapterId) || null;
+}
+
+function bigPhoto(src) {
+  const w = window.open('','_blank','width=900,height=700');
+  w.document.write(`<html><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;height:100vh"><img src="${src}" style="max-width:100%;max-height:100%;object-fit:contain"></body></html>`);
+}
+
+// ══════════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════════
+function openExport() { document.getElementById('exportModal').classList.add('open'); }
+function closeModal() { document.getElementById('exportModal').classList.remove('open'); }
+
+function doPrint() {
+  if (plots.length === 0) {
+    showToast('⚠️ אין נתונים — הוסף מגרשים ופרקים תחילה');
+    return;
+  }
+  closeModal();
+
+  const g = id => document.getElementById(id)?.value || '';
+
+  // ══ COLLECT ALL DATA ══
+  const meta = {
+    lekavod:   g('lekavod'),
+    address:   g('siteAddress'),
+    date:      g('reportDate'),
+    permit:    g('permitDate'),
+    yozem:     g('yozem'),
+    kablan:    g('kablan'),
+    bodek:     g('bodek'),
+    engineer:  g('engineer'),
+    manager:   g('siteManager'),
+    phone:     g('sitePhone'),
+    status:    g('buildStatus'),
+    weather:   g('weather'),
+    workers:   g('workers'),
+    summary:   g('summary'),
+    urgent:    g('urgentItems'),
+    nextDate:  g('nextDate'),
+    nextTopic: g('nextTopic'),
+    sigName:   g('sigName'),
+    sigTitle:  g('sigTitle'),
+    sigDate:   g('sigDate'),
+    contractor:g('sigContractor'),
+    contractorNotes: g('contractorNotes'),
+    confirmed: document.getElementById('confirmCheck')?.checked,
+  };
+
+  const fmtDate = d => {
+    if (!d) return '';
+    const p = d.split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+  };
+
+  const statusLabel = s => ({ ok:'תקין', issue:'לטיפול', critical:'לטיפול דחוף', na:'לא רלוונטי' }[s] || '');
+  const statusColor = s => ({ ok:'#1a6640', issue:'#8a5a00', critical:'#a52010', na:'#666' }[s] || '#999');
+  const statusBg    = s => ({ ok:'#d4edda', issue:'#fff3cd', critical:'#f8d7da', na:'#e9ecef' }[s] || '#f0f0f0');
+  const statusBorder= s => ({ ok:'#a3cfbb', issue:'#ffc107', critical:'#f5c6cb', na:'#ced4da' }[s] || '#ddd');
+  const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+
+  // ── GLOBAL STATS ──
+  let totalOk=0, totalIssue=0, totalCrit=0, totalPhotos=0, totalRows=0;
+  const urgentItems = [];
+  plots.forEach(pl => pl.chapters.forEach(ch => {
+    ch.rows.forEach(r => {
+      totalRows++;
+      if (r.status==='ok') totalOk++;
+      else if (r.status==='issue') totalIssue++;
+      else if (r.status==='critical') { totalCrit++; urgentItems.push({ plot: pl.name, chapter: ch.name, topic: r.topic, action: r.action, resp: r.resp }); }
+    });
+    totalPhotos += (ch.photos||[]).length;
+    ch.rows.forEach(r => totalPhotos += (r.notePhotos||[]).length);
+  }));
+
+  // ══ BUILD REPORT HTML ══
+  let body = '';
+  let secNum = 0;
+
+  // ── COVER PAGE ──
+  const logoEl = logoSrc
+    ? `<img src="${logoSrc}" class="logo-img" alt="לוגו">`
+    : `<div class="logo-text">דוח בקרת איכות / פיקוח</div>`;
+
+  body += `
+  <div class="cover-page">
+    <div class="cover-top">
+      <div class="cover-logo-wrap">${logoEl}</div>
+      <div class="cover-badge">דוח פיקוח</div>
+    </div>
+
+    <div class="cover-title-block">
+      <h1 class="cover-h1">דוח בקרת איכות / פיקוח</h1>
+      <p class="cover-h2">בקרת ביצוע שלד — ניהול פיקוח בנייה</p>
+      <div class="cover-line"></div>
+    </div>
+
+    ${meta.address ? `<div class="cover-address"><span class="cov-icon">📍</span> ${esc(meta.address)}</div>` : ''}
+
+    <div class="cover-details-grid">
+      ${meta.lekavod  ? `<div class="cdg-item"><span class="cdg-lbl">לכבוד</span><span class="cdg-val">${esc(meta.lekavod)}</span></div>` : ''}
+      ${meta.date     ? `<div class="cdg-item"><span class="cdg-lbl">תאריך ביקורת</span><span class="cdg-val">${fmtDate(meta.date)}</span></div>` : ''}
+      ${meta.yozem    ? `<div class="cdg-item"><span class="cdg-lbl">יזם</span><span class="cdg-val">${esc(meta.yozem)}</span></div>` : ''}
+      ${meta.kablan   ? `<div class="cdg-item"><span class="cdg-lbl">קבלן מבצע</span><span class="cdg-val">${esc(meta.kablan)}</span></div>` : ''}
+      ${meta.bodek    ? `<div class="cdg-item"><span class="cdg-lbl">מפקח / בודק</span><span class="cdg-val">${esc(meta.bodek)}</span></div>` : ''}
+      ${meta.engineer ? `<div class="cdg-item"><span class="cdg-lbl">מהנדס בניין</span><span class="cdg-val">${esc(meta.engineer)}</span></div>` : ''}
+      ${meta.manager  ? `<div class="cdg-item"><span class="cdg-lbl">מנהל עבודה</span><span class="cdg-val">${esc(meta.manager)}</span></div>` : ''}
+      ${meta.permit   ? `<div class="cdg-item"><span class="cdg-lbl">תאריך היתר</span><span class="cdg-val">${fmtDate(meta.permit)}</span></div>` : ''}
+      ${meta.status   ? `<div class="cdg-item"><span class="cdg-lbl">סטטוס בנייה</span><span class="cdg-val">${esc(meta.status)}</span></div>` : ''}
+      ${meta.weather  ? `<div class="cdg-item"><span class="cdg-lbl">מזג אוויר</span><span class="cdg-val">${esc(meta.weather)}</span></div>` : ''}
+      ${meta.workers  ? `<div class="cdg-item"><span class="cdg-lbl">עובדים באתר</span><span class="cdg-val">${esc(meta.workers)}</span></div>` : ''}
+      ${meta.phone    ? `<div class="cdg-item"><span class="cdg-lbl">טלפון</span><span class="cdg-val">${esc(meta.phone)}</span></div>` : ''}
+    </div>
+
+    <div class="cover-stats">
+      <div class="cs-box cs-total"><div class="cs-val">${totalRows}</div><div class="cs-lbl">סה״כ סעיפים</div></div>
+      <div class="cs-box cs-ok"><div class="cs-val">${totalOk}</div><div class="cs-lbl">תקין</div></div>
+      <div class="cs-box cs-issue"><div class="cs-val">${totalIssue}</div><div class="cs-lbl">לטיפול</div></div>
+      <div class="cs-box cs-crit"><div class="cs-val">${totalCrit}</div><div class="cs-lbl">לטיפול דחוף</div></div>
+      <div class="cs-box cs-photo"><div class="cs-val">${totalPhotos}</div><div class="cs-lbl">תמונות</div></div>
+    </div>
+  </div>`;
+
+  // ── URGENT SUMMARY (if any) ──
+  if (urgentItems.length > 0) {
+    body += `
+    <div class="section-block urgent-section pb-after">
+      <div class="sec-header urgent-header">
+        <span class="sec-icon">🚨</span>
+        <span>סעיפים לטיפול דחוף — סיכום</span>
+      </div>
+      <table class="urgent-table">
+        <thead><tr>
+          <th>#</th><th>מגרש</th><th>פרק</th><th>נושא</th><th>פעולה נדרשת</th><th>אחריות</th>
+        </tr></thead>
+        <tbody>
+          ${urgentItems.map((u,i) => `
+          <tr>
+            <td class="tc">${i+1}</td>
+            <td>${esc(u.plot)}</td>
+            <td>${esc(u.chapter)}</td>
+            <td class="fw6">${esc(u.topic)}</td>
+            <td>${esc(u.action)}</td>
+            <td>${u.resp ? `<span class="resp-b">${esc(u.resp)}</span>` : ''}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  // ── FINDINGS PER PLOT ──
+  secNum++;
+  body += `<div class="section-block">
+    <div class="sec-header main-header">
+      <span class="sec-icon">📋</span>
+      <span>${secNum}. ממצאי הביקורת</span>
+    </div>`;
+
+  plots.forEach((plot, pi) => {
+    body += `<div class="plot-block ${pi > 0 ? 'pb-before' : ''}">
+      <div class="plot-heading">
+        <span class="plot-num">${pi+1}</span>
+        <span class="plot-name">מגרש: ${esc(plot.name)}</span>
+        <span class="plot-meta">${plot.chapters.length} פרקים</span>
+      </div>`;
+
+    if (plot.chapters.length === 0) {
+      body += `<p class="empty-note">אין פרקים במגרש זה.</p>`;
+    }
+
+    plot.chapters.forEach((ch, ci) => {
+      const chOk    = ch.rows.filter(r=>r.status==='ok').length;
+      const chIssue = ch.rows.filter(r=>r.status==='issue').length;
+      const chCrit  = ch.rows.filter(r=>r.status==='critical').length;
+
+      body += `
+      <div class="chapter-block">
+        <div class="ch-heading">
+          <span class="ch-num">${pi+1}.${ci+1}</span>
+          <span class="ch-name">${esc(ch.name)}</span>
+          <span class="ch-pills">
+            ${chOk    ? `<span class="ch-pill p-ok">✓ תקין: ${chOk}</span>` : ''}
+            ${chIssue ? `<span class="ch-pill p-issue">⚠ לטיפול: ${chIssue}</span>` : ''}
+            ${chCrit  ? `<span class="ch-pill p-crit">🚨 דחוף: ${chCrit}</span>` : ''}
+          </span>
+        </div>`;
+
+      if (ch.rows.length === 0) {
+        body += `<p class="empty-note">אין סעיפים בפרק זה.</p>`;
+      } else {
+        body += `
+        <table class="findings-table">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-topic">נושא</th>
+              <th class="col-desc">תיאור</th>
+              <th class="col-status">סטטוס</th>
+              <th class="col-notes">דגשים / הערות</th>
+              <th class="col-action">לטיפול / אחריות</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        ch.rows.forEach((row, ri) => {
+          const rowClass = row.status === 'critical' ? 'tr-crit' : row.status === 'issue' ? 'tr-issue' : '';
+          body += `
+            <tr class="${rowClass}">
+              <td class="tc td-num">${ri+1}</td>
+              <td class="td-topic fw6">${esc(row.topic)}</td>
+              <td class="td-desc">${esc(row.desc)}</td>
+              <td class="tc td-status">
+                ${row.status ? `<span class="status-pill" style="background:${statusBg(row.status)};color:${statusColor(row.status)};border-color:${statusBorder(row.status)}">${statusLabel(row.status)}</span>` : '<span class="status-empty">—</span>'}
+              </td>
+              <td class="td-notes">${esc(row.notes)}</td>
+              <td class="td-action">
+                ${row.action ? `<span class="action-tag">${esc(row.action)}</span>` : ''}
+                ${row.resp   ? `<span class="resp-b">${esc(row.resp)}</span>` : ''}
+              </td>
+            </tr>`;
+
+          // Note row
+          if (row.noteText || (row.notePhotos && row.notePhotos.length > 0)) {
+            body += `
+            <tr class="tr-note">
+              <td class="tc" style="color:#bbb;font-size:9px">↳</td>
+              <td colspan="5">
+                <div class="note-inline">
+                  <span class="note-inline-label">📝 הערת מפקח</span>
+                  ${row.noteText ? `<span class="note-inline-text">${esc(row.noteText)}</span>` : ''}
+                  ${(row.notePhotos||[]).length > 0 ? `
+                  <div class="note-inline-photos">
+                    ${(row.notePhotos||[]).map(p=>`<img src="${p.src}" class="note-ph">`).join('')}
+                  </div>` : ''}
+                </div>
+              </td>
+            </tr>`;
+          }
+        });
+
+        body += `</tbody></table>`;
+      }
+
+      // Chapter photos
+      if ((ch.photos||[]).length > 0) {
+        body += `
+        <div class="photos-block">
+          <div class="photos-title">📷 תמונות — ${esc(ch.name)}</div>
+          <div class="photos-grid">
+            ${ch.photos.map(p=>`
+            <div class="photo-wrap">
+              <img src="${p.src}" class="photo-img" alt="${esc(p.caption||'')}">
+              ${p.caption ? `<div class="photo-cap">${esc(p.caption)}</div>` : ''}
+            </div>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      body += `</div>`; // chapter-block
+    });
+
+    body += `</div>`; // plot-block
+  });
+
+  body += `</div>`; // section-block findings
+
+  // ── SUMMARY & RECOMMENDATIONS ──
+  if (meta.summary || meta.urgent || meta.nextDate) {
+    secNum++;
+    body += `
+    <div class="section-block pb-before">
+      <div class="sec-header main-header">
+        <span class="sec-icon">📄</span>
+        <span>${secNum}. סיכום והנחיות להמשך</span>
+      </div>`;
+
+    if (meta.summary) {
+      body += `
+      <div class="summary-card">
+        <div class="sc-title">סיכום הביקורת</div>
+        <div class="sc-body">${meta.summary.replace(/\n/g,'<br>')}</div>
+      </div>`;
+    }
+
+    if (meta.urgent) {
+      body += `
+      <div class="summary-card summary-urgent">
+        <div class="sc-title">⚠️ דרישות לטיפול מיידי</div>
+        <div class="sc-body">${meta.urgent.replace(/\n/g,'<br>')}</div>
+      </div>`;
+    }
+
+    if (meta.nextDate) {
+      body += `
+      <div class="summary-card summary-next">
+        <div class="sc-title">📅 ביקורת מעקב מתוכננת</div>
+        <div class="sc-body">
+          תאריך: <strong>${fmtDate(meta.nextDate)}</strong>
+          ${meta.nextTopic ? ` &nbsp;·&nbsp; נושא: ${esc(meta.nextTopic)}` : ''}
+        </div>
+      </div>`;
+    }
+
+    body += `</div>`;
+  }
+
+  // ── PLANS (images) ──
+  const imgPlans = plans.filter(p => p.type && p.type.startsWith('image/'));
+  if (imgPlans.length > 0) {
+    secNum++;
+    body += `
+    <div class="section-block pb-before">
+      <div class="sec-header main-header">
+        <span class="sec-icon">📐</span>
+        <span>${secNum}. תוכניות</span>
+      </div>
+      <div class="photos-grid plans-grid">
+        ${imgPlans.map(p=>`
+        <div class="photo-wrap">
+          <img src="${p.src}" class="photo-img plan-img" alt="${esc(p.name)}">
+          <div class="photo-cap">${esc(p.name)}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ── SIGNATURES ──
+  secNum++;
+  body += `
+  <div class="section-block pb-before">
+    <div class="sec-header main-header">
+      <span class="sec-icon">✍️</span>
+      <span>${secNum}. חתימות ואישורים</span>
+    </div>
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-role-title">מפקח / בודק</div>
+        ${meta.sigName  ? `<div class="sig-person-name">${esc(meta.sigName)}</div>` : ''}
+        ${meta.sigTitle ? `<div class="sig-detail">${esc(meta.sigTitle)}</div>` : ''}
+        ${meta.sigDate  ? `<div class="sig-detail">תאריך: ${fmtDate(meta.sigDate)}</div>` : ''}
+        <div class="sig-area"><div class="sig-line-inner"></div><div class="sig-lbl">חתימה וחותמת</div></div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-role-title">קבלן מבצע / מנהל עבודה</div>
+        ${meta.contractor ? `<div class="sig-person-name">${esc(meta.contractor)}</div>` : ''}
+        ${meta.contractorNotes ? `<div class="sig-detail">${esc(meta.contractorNotes)}</div>` : ''}
+        ${meta.confirmed ? `<div class="sig-confirmed">✅ אישר קבלת הדוח</div>` : ''}
+        <div class="sig-area"><div class="sig-line-inner"></div><div class="sig-lbl">חתימה וחותמת</div></div>
+      </div>
+    </div>
+    <p class="sig-note">דוח זה הופק ביום ${fmtDate(meta.date)||'—'} על ידי ${esc(meta.bodek)||'המפקח'}. מסמך זה מהווה חלק בלתי נפרד מתיק הפרויקט.</p>
+  </div>`;
+
+  // ══ CSS ══
+  const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page {
+    size: A4 portrait;
+    margin: 22mm 15mm 25mm 15mm;
+  }
+
+  body {
+    font-family: 'Heebo', 'Arial Hebrew', Arial, sans-serif;
+    direction: rtl;
+    color: #1c1c2e;
+    background: #fff;
+    font-size: 10.5px;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ═══ RUNNING PAGE HEADER (every page via fixed) ═══ */
+  .page-header-fixed {
+    position: running(pageHeader);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #6b3fa0;
+    padding-bottom: 5px;
+    font-size: 9px;
+    color: #777;
+  }
+  @page { @top-center { content: element(pageHeader); } }
+
+  /* ═══ COVER PAGE ═══ */
+  .cover-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    page-break-after: always;
+  }
+
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 14px;
+    border-bottom: 3px solid #6b3fa0;
+  }
+
+  .logo-img { max-height: 65px; max-width: 180px; object-fit: contain; }
+  .logo-text { font-size: 18px; font-weight: 900; color: #1c1c2e; }
+
+  .cover-badge {
+    background: #6b3fa0;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+
+  .cover-title-block { padding: 4px 0; }
+  .cover-h1 { font-size: 26px; font-weight: 900; color: #1c1c2e; line-height: 1.15; }
+  .cover-h2 { font-size: 13px; font-weight: 400; color: #6b3fa0; margin-top: 4px; }
+  .cover-line { height: 3px; background: linear-gradient(90deg,#6b3fa0 0%,#c8a0f8 100%); border-radius: 2px; margin-top: 12px; }
+
+  .cover-address {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .cov-icon { margin-left: 4px; }
+
+  .cover-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 28px;
+    background: #faf9ff;
+    border: 1px solid #e0d8f8;
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .cdg-item { display: flex; gap: 8px; align-items: baseline; }
+  .cdg-lbl  { font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; min-width: 80px; }
+  .cdg-val  { font-size: 11.5px; font-weight: 600; color: #1c1c2e; }
+
+  .cover-stats {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid #eee;
+  }
+
+  .cs-box {
+    text-align: center;
+    padding: 12px 6px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+  .cs-total { background:#f0eeff; border-color:#d0c0f8; }
+  .cs-ok    { background:#d4edda; border-color:#a3cfbb; }
+  .cs-issue { background:#fff3cd; border-color:#ffc107; }
+  .cs-crit  { background:#f8d7da; border-color:#f5c6cb; }
+  .cs-photo { background:#d1ecf1; border-color:#bee5eb; }
+  .cs-val   { font-size: 26px; font-weight: 900; line-height: 1; }
+  .cs-lbl   { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; margin-top: 4px; color: #555; }
+
+  /* ═══ URGENT TABLE ═══ */
+  .urgent-section { border: 1.5px solid #f5c6cb; background: #fffbfb; border-radius: 6px; padding: 12px 14px; }
+  .urgent-header  { color: #a52010 !important; border-bottom-color: #f5c6cb !important; }
+  .urgent-table   { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; }
+  .urgent-table th { background: #a52010 !important; color: white !important; padding: 5px 8px; font-size: 9px; text-align: right; }
+  .urgent-table td { padding: 5px 8px; border-bottom: 1px solid #fde; }
+
+  /* ═══ SECTION BLOCKS ═══ */
+  .section-block { margin-bottom: 14px; }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  .main-header {
+    background: #1c1c2e;
+    color: white;
+    border-radius: 4px;
+  }
+
+  .sec-icon { font-size: 15px; }
+
+  /* ═══ PLOT BLOCK ═══ */
+  .plot-block { margin-bottom: 18px; }
+
+  .plot-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #3a3a5c;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .plot-num  { background: #6b3fa0; color: white; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 10px; }
+  .plot-name { font-weight: 800; flex: 1; }
+  .plot-meta { font-size: 9.5px; color: #aaa; font-weight: 400; }
+
+  /* ═══ CHAPTER BLOCK ═══ */
+  .chapter-block {
+    margin-bottom: 14px;
+    border: 1px solid #e8e4f4;
+    border-radius: 4px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+
+  .ch-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f4f0fc;
+    padding: 7px 10px;
+    border-bottom: 1px solid #e0d8f8;
+  }
+
+  .ch-num  { font-size: 9.5px; font-weight: 700; color: #6b3fa0; min-width: 26px; }
+  .ch-name { font-size: 12px; font-weight: 800; color: #1c1c2e; flex: 1; }
+  .ch-pills { display: flex; gap: 4px; }
+  .ch-pill  { font-size: 9px; font-weight: 700; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+  .p-ok    { background: #d4edda; color: #1a6640; }
+  .p-issue { background: #fff3cd; color: #8a5a00; }
+  .p-crit  { background: #f8d7da; color: #a52010; }
+
+  /* ═══ FINDINGS TABLE ═══ */
+  .findings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  .findings-table thead tr { background: #1c1c2e; color: white; }
+  .findings-table th {
+    padding: 6px 7px;
+    font-size: 9px;
+    font-weight: 700;
+    text-align: right;
+    border: none;
+  }
+  .findings-table td {
+    padding: 6px 7px;
+    border-bottom: 1px solid #f0eef8;
+    vertical-align: top;
+  }
+
+  .findings-table tr:nth-child(4n+3) td { background: #faf9ff; }
+  .tr-crit  td { background: #fff5f5 !important; border-right: 3px solid #e74c3c; }
+  .tr-issue td { background: #fffdf0 !important; border-right: 3px solid #f39c12; }
+  .tr-note  td { background: #f8f4ff !important; border-bottom: 2px solid #d8c8f8 !important; }
+
+  .col-num    { width: 26px; }
+  .col-topic  { width: 18%; }
+  .col-desc   { width: 22%; }
+  .col-status { width: 68px; }
+  .col-notes  { width: 22%; }
+  .col-action { width: 14%; }
+
+  .tc  { text-align: center; }
+  .fw6 { font-weight: 600; }
+  .td-num { color: #bbb; font-size: 9px; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .status-empty { color: #ccc; font-size: 10px; }
+
+  .action-tag {
+    display: inline-block;
+    background: #f8d7da;
+    color: #a52010;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-bottom: 3px;
+  }
+
+  .resp-b {
+    display: inline-block;
+    background: #fff3cd;
+    color: #8a5a00;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* ═══ INLINE NOTE ═══ */
+  .note-inline {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .note-inline-label { font-size: 9px; font-weight: 800; color: #6b3fa0; text-transform: uppercase; letter-spacing: .4px; }
+  .note-inline-text  { font-size: 10px; color: #333; line-height: 1.5; }
+  .note-inline-photos { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .note-ph { width: 72px; height: 56px; object-fit: cover; border-radius: 3px; border: 1px solid #ddd; }
+
+  /* ═══ PHOTOS BLOCK ═══ */
+  .photos-block { padding: 8px 10px; border-top: 1px solid #f0eef8; background: #fdfcff; }
+  .photos-title { font-size: 9.5px; font-weight: 800; color: #6b3fa0; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 7px; }
+  .photos-grid  { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+  .plans-grid   { grid-template-columns: repeat(2,1fr); }
+  .photo-wrap   { page-break-inside: avoid; }
+  .photo-img    { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; border-radius: 3px; border: 1px solid #ddd; }
+  .plan-img     { aspect-ratio: unset; max-height: 200px; object-fit: contain; background: #f9f9f9; }
+  .photo-cap    { font-size: 8.5px; color: #666; text-align: center; margin-top: 3px; }
+
+  /* ═══ EMPTY NOTE ═══ */
+  .empty-note { font-size: 10px; color: #bbb; font-style: italic; padding: 6px 10px; }
+
+  /* ═══ SUMMARY CARDS ═══ */
+  .summary-card {
+    border: 1px solid #e0d8f8;
+    border-radius: 5px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .summary-urgent { border-color: #f5c6cb; background: #fffbfb; }
+  .summary-next   { border-color: #bee5eb; background: #f1fbfd; }
+
+  .sc-title { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #6b3fa0; margin-bottom: 6px; }
+  .summary-urgent .sc-title { color: #a52010; }
+  .summary-next .sc-title   { color: #0a7b90; }
+
+  /* ═══ SIGNATURES ═══ */
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 6px; }
+
+  .sig-box {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 14px 16px 10px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sig-role-title   { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; color: #6b3fa0; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+  .sig-person-name  { font-size: 13px; font-weight: 700; color: #1c1c2e; }
+  .sig-detail       { font-size: 10px; color: #666; margin-top: 3px; }
+  .sig-confirmed    { font-size: 10.5px; font-weight: 700; color: #1a6640; margin-top: 6px; }
+  .sig-area         { margin-top: auto; padding-top: 14px; }
+  .sig-line-inner   { border-bottom: 1.5px solid #aaa; width: 100%; height: 32px; }
+  .sig-lbl          { font-size: 8.5px; color: #bbb; text-align: center; margin-top: 4px; }
+
+  .sig-note {
+    font-size: 9px;
+    color: #aaa;
+    margin-top: 12px;
+    text-align: center;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 8px;
+    font-style: italic;
+  }
+
+  /* ═══ PAGE BREAKS ═══ */
+  .pb-before { page-break-before: always; }
+  .pb-after  { page-break-after: always; }
+
+  /* ═══ SCREEN PREVIEW ═══ */
+  @media screen {
+    html { background: #e8e8e8; }
+    body {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 22mm 15mm 25mm;
+      background: white;
+      box-shadow: 0 0 40px rgba(0,0,0,.2);
+      min-height: 297mm;
+    }
+    .floating-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      gap: 10px;
+      background: rgba(28,28,46,.9);
+      padding: 10px 16px;
+      border-radius: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .btn-print {
+      background: #6b3fa0;
+      color: white;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 20px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-print:hover { background: #5a2f90; }
+    .btn-close {
+      background: rgba(255,255,255,.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,.3);
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-close:hover { background: rgba(255,255,255,.25); }
+  }
+
+  @media print {
+    .floating-bar { display: none !important; }
+    body { padding: 0; margin: 0; }
+  }
+  `;
+
+  // ══ OPEN PRINT WINDOW ══
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) { showToast('❌ חסום חלון חדש — אפשר חלונות קופצים בדפדפן'); return; }
+
+  win.document.write(`<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>דוח פיקוח — ${esc(meta.address||'פרויקט')} — ${fmtDate(meta.date)}</title>
+  <style>${css}</style>
+</head>
+<body>
+<div class="floating-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ הדפס / שמור PDF</button>
+  <button class="btn-close" onclick="window.close()">✕ סגור</button>
+</div>
+${body}
+</body>
+</html>`);
+  win.document.close();
+  showToast('✅ דוח נוצר — נפתח בחלון חדש');
+}
+
+function copyReport() {
+  const g = id => document.getElementById(id)?.value || '';
+  let txt = `דוח בקרת איכות / פיקוח\n${'='.repeat(50)}\n`;
+  txt += `לכבוד: ${g('lekavod')}\nתאריך: ${g('reportDate')}\nכתובת: ${g('siteAddress')}\nבודק: ${g('bodek')}\n\n`;
+  plots.forEach(plot => {
+    txt += `\n███ מגרש: ${plot.name} ███\n`;
+    plot.chapters.forEach(ch => {
+      txt += `\n  ▶ ${ch.name}\n${'─'.repeat(40)}\n`;
+      ch.rows.forEach((r,i) => {
+        const s = r.status==='ok'?'✅':r.status==='issue'?'⚠️':r.status==='critical'?'🚨':r.status==='na'?'—':'□';
+        txt += `  ${i+1}. ${s} ${r.topic}\n`;
+        if(r.notes) txt += `     הערות: ${r.notes}\n`;
+        if(r.noteText) txt += `     📝 הערת מפקח: ${r.noteText}\n`;
+        if(r.action) txt += `     ⚠️ לטיפול: ${r.action}\n`;
+      });
+    });
+  });
+  navigator.clipboard.writeText(txt).then(()=>showToast('📋 הועתק')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('📋 הועתק');
+  });
+  closeModal();
+}
+
+function saveLocal() { manualSave(); }
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, dur=3000) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className='toast'; t.textContent=msg; wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},dur);
+}
+
+// Close modals on backdrop click
+document.getElementById('exportModal').addEventListener('click',e=>{if(e.target===document.getElementById('exportModal'))closeModal();});
+document.getElementById('renameModal').addEventListener('click',e=>{if(e.target===document.getElementById('renameModal'))closeRenameModal();});
+document.getElementById('profileModal').addEventListener('click',e=>{if(e.target===document.getElementById('profileModal'))closeProfileModal();});
+</script>
+</body>
+</html>
